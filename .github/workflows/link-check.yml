@@ -15,8 +15,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install, lint, and build
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
       - name: Check links with Lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --verbose --no-progress --accept 200..299,405 --exclude 'linkedin\.com' --exclude-path dist --exclude-path node_modules './index.html' './README.md' './src/**/*.jsx'
+          args: >-
+            --verbose
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --accept 200,204,206,301,302,405
+            --exclude '^https://fonts\.g(oogleapis|static)\.com/?$'
+            --exclude 'linkedin\.com'
+            --exclude '^mailto:'
+            --exclude '\$\{'
+            './dist/index.html' './README.md' './src/**/*.jsx'
           fail: true
