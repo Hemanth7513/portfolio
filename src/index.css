@@ -8,14 +8,10 @@
 :root {
   --bg: #f4f1ea;
   --surface: #fcfbf8;
-  --surface-muted: #eae5da;
   --border: #e2ddd3;
   --ink: #141413;
   --ink-muted: #525049;
   --accent: #166534;
-  --accent-soft: #e7f0ea;
-  --brass: #9a5b13;
-  --brass-soft: #f7efe2;
 }
 
 html {
@@ -61,52 +57,6 @@ h1, h2, h3 {
   color: #fcfbf8;
 }
 
-/* Subtle warm paper dot-grid backdrop */
-.page-backdrop-grid {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image: radial-gradient(rgba(20, 20, 19, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 82% 58% at 50% 16%, #000 28%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 82% 58% at 50% 16%, #000 28%, transparent 100%);
-}
-
-/* Asciinema Player containment */
 .asciinema-shell .ap-wrapper {
   border-radius: 0.75rem;
-}
-
-@keyframes marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-marquee-left {
-  animation: marquee-left 42s linear infinite;
-}
-
-.animate-marquee-right {
-  animation: marquee-right 48s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none;
-  }
 }
