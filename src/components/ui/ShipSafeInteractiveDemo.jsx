@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Check, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { Check, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -162,15 +162,10 @@ export default function ShipSafeInteractiveDemo() {
                   <span className="truncate text-[#a7a49a]">Missing CSP Header</span>
                   <span className="shrink-0 text-amber-200">-12 pts</span>
                 </div>
-                <a
-                  href="https://shipsafe-sooty.vercel.app/demo-target"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 pt-1 text-[11px] text-[#d6d2c7] underline-offset-4 hover:text-[#fcfbf8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
-                >
-                  <span>Inspect live /demo-target payload</span>
-                  <ArrowUpRight size={12} aria-hidden="true" />
-                </a>
+                <div className="flex items-center justify-between rounded-lg border border-[#f4f1ea]/10 bg-black/30 px-3 py-2">
+                  <span className="truncate text-[#a7a49a]">Result</span>
+                  <span className="shrink-0 text-amber-200">23 / 100 (Grade F)</span>
+                </div>
               </motion.div>
             )}
 

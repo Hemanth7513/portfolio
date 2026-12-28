@@ -435,20 +435,6 @@ export default function App() {
                     </motion.a>
 
                     <a
-                      href="https://shipsafe-sooty.vercel.app/demo-target"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="editorial-link group text-xs font-medium text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-                    >
-                      <span>Demo Target</span>
-                      <ArrowUpRight
-                        size={13}
-                        aria-hidden="true"
-                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      />
-                    </a>
-
-                    <a
                       href="https://github.com/Hemanth7513/ShipSafe"
                       target="_blank"
                       rel="noopener noreferrer"
