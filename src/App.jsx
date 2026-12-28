@@ -208,15 +208,17 @@ export default function App() {
 
   const lenisRef = useRef(null);
   const heroRef = useRef(null);
+  const aboutRef = useRef(null);
+  const projectsRef = useRef(null);
   const footerRef = useRef(null);
 
-  // Lenis inertial smooth scrolling (respects prefers-reduced-motion)
+  // Lenis inertial smooth scrolling
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -236,39 +238,72 @@ export default function App() {
     };
   }, []);
 
+  // Top scroll progress bar
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
+    stiffness: 160,
     damping: 28,
     restDelta: 0.001,
   });
 
+  // Gentle, nuisance-free Hero parallax
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroCardY = useTransform(heroScroll, [0, 1], [0, 48]);
-  const heroCardScale = useTransform(heroScroll, [0, 1], [1, 0.96]);
-  const heroCopyY = useTransform(heroScroll, [0, 1], [0, 26]);
-  const marqueeLeft = useTransform(heroScroll, [0, 1], ['0%', '-8%']);
-  const marqueeRight = useTransform(heroScroll, [0, 1], ['-4%', '6%']);
+  const heroCopyY = useSpring(useTransform(heroScroll, [0, 1], [0, -14]), {
+    stiffness: 120,
+    damping: 26,
+  });
+  const heroCardY = useSpring(useTransform(heroScroll, [0, 1], [0, 26]), {
+    stiffness: 120,
+    damping: 26,
+  });
+  const marqueeLeft = useTransform(heroScroll, [0, 1], ['0%', '-4%']);
+  const marqueeRight = useTransform(heroScroll, [0, 1], ['-2%', '3%']);
 
+  // Editorial counter-parallax in About section
+  const { scrollYProgress: aboutScroll } = useScroll({
+    target: aboutRef,
+    offset: ['start end', 'end start'],
+  });
+  const aboutSkillsY = useSpring(useTransform(aboutScroll, [0, 1], [16, -16]), {
+    stiffness: 110,
+    damping: 28,
+  });
+
+  // Subtle column depth parallax in Projects section
+  const { scrollYProgress: projectsScroll } = useScroll({
+    target: projectsRef,
+    offset: ['start end', 'end start'],
+  });
+  const projectLeftY = useSpring(useTransform(projectsScroll, [0, 1], [8, -8]), {
+    stiffness: 110,
+    damping: 28,
+  });
+  const projectRightY = useSpring(useTransform(projectsScroll, [0, 1], [22, -4]), {
+    stiffness: 110,
+    damping: 28,
+  });
+
+  // Calm footer wordmark parallax
   const { scrollYProgress: footerScroll } = useScroll({
     target: footerRef,
     offset: ['start end', 'end end'],
   });
-  const footerWordmarkY = useTransform(footerScroll, [0, 1], [44, 0]);
-  const footerWordmarkOpacity = useTransform(footerScroll, [0, 1], [0.25, 1]);
+  const footerWordmarkY = useTransform(footerScroll, [0, 1], [26, 0]);
+  const footerWordmarkOpacity = useTransform(footerScroll, [0, 1], [0.55, 1]);
 
+  // Subtle tactile 2.5deg tilt on the Hero dossier card
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const cardRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [4, -4]), {
-    stiffness: 130,
-    damping: 24,
+  const cardRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [2.5, -2.5]), {
+    stiffness: 140,
+    damping: 26,
   });
-  const cardRotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-4, 4]), {
-    stiffness: 130,
-    damping: 24,
+  const cardRotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-2.5, 2.5]), {
+    stiffness: 140,
+    damping: 26,
   });
 
   const handleHeroPointerMove = (e) => {
@@ -339,7 +374,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1300] focus:rounded-full focus:bg-[#0e0e10] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1300] focus:rounded-full focus:bg-[#141413] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#fcfbf8] focus:shadow-lg"
       >
         Skip to Main Content
       </a>
@@ -347,11 +382,11 @@ export default function App() {
       <div className="page-backdrop-grid" aria-hidden="true" />
 
       <div
-        className="pointer-events-none fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-black/[0.06]"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-[#e2ddd3]"
         aria-hidden="true"
       >
         <motion.div
-          className="h-full w-full origin-left bg-gradient-to-r from-[#0e0e10] to-zinc-500"
+          className="h-full w-full origin-left bg-[#166534]"
           style={{ scaleX }}
         />
       </div>
@@ -391,16 +426,16 @@ export default function App() {
             className="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-[1.5vh] overflow-hidden"
             aria-hidden="true"
           >
-            <Marquee text="k hemanth sai venkat · " duration={36} scrollX={marqueeLeft} />
+            <Marquee text="k hemanth sai venkat · " duration={42} scrollX={marqueeLeft} />
             <Marquee
               text="cse cybersecurity student · "
               reverse
-              duration={42}
+              duration={48}
               scrollX={marqueeRight}
             />
             <Marquee
               text="open to work · security & full-stack · "
-              duration={48}
+              duration={54}
               scrollX={marqueeLeft}
             />
           </div>
@@ -411,18 +446,18 @@ export default function App() {
               className="flex max-w-xl flex-col items-start gap-5 text-left"
             >
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: EASE }}
-                className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/85 px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-md"
+                transition={{ duration: 0.55, ease: EASE }}
+                className="inline-flex items-center gap-2 rounded-full border border-[#e2ddd3] bg-[#fcfbf8]/90 px-3.5 py-1.5 text-xs font-medium text-[#3b3933] shadow-sm backdrop-blur-md"
               >
-                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#166534]" aria-hidden="true" />
                 <span>B.Tech CSE (Cybersecurity) · Open to Work</span>
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
                   aria-label="Open Command Menu (Ctrl+K)"
-                  className="hidden cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40 sm:inline-flex"
+                  className="hidden cursor-pointer items-center gap-1 rounded-full border border-[#e2ddd3] bg-[#f4f1ea] px-1.5 py-0.5 font-mono text-[10px] text-[#525049] transition-colors hover:border-[#c9c2b4] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50 sm:inline-flex"
                 >
                   <CommandIcon size={10} aria-hidden="true" />K
                 </button>
@@ -431,25 +466,25 @@ export default function App() {
               <TextReveal
                 as="h1"
                 immediate
-                delay={0.08}
+                delay={0.06}
                 text="K Hemanth Sai Venkat"
-                className="text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[#0e0e10]"
+                className="text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[#141413]"
               />
 
               <motion.p
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.28, ease: EASE }}
-                className="max-w-[46ch] text-base font-light leading-relaxed text-zinc-600 sm:text-lg"
+                transition={{ duration: 0.6, delay: 0.24, ease: EASE }}
+                className="max-w-[46ch] text-base font-light leading-relaxed text-[#525049] sm:text-lg"
               >
                 Engineering secure web apps and automated security tooling — from passive HTTP
                 hygiene auditors to container vulnerability scanners.
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.36, ease: EASE }}
+                transition={{ duration: 0.6, delay: 0.32, ease: EASE }}
                 className="mt-1 flex flex-wrap items-center gap-3"
               >
                 <MagneticButton>
@@ -459,7 +494,7 @@ export default function App() {
                       e.preventDefault();
                       scrollToSection('projects');
                     }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0e0e10] px-6 py-3 text-sm font-medium text-white shadow-[0_12px_26px_-10px_rgba(14,14,16,0.5)] transition-[background-color,transform] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-sm font-medium text-[#fcfbf8] shadow-[0_12px_26px_-10px_rgba(20,20,19,0.45)] transition-[background-color,transform] hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
                   >
                     <span>Explore Projects</span>
                     <ArrowUpRight size={16} aria-hidden="true" />
@@ -473,7 +508,7 @@ export default function App() {
                       e.preventDefault();
                       scrollToSection('contact');
                     }}
-                    className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/85 px-6 py-3 text-sm font-medium text-[#0e0e10] backdrop-blur-md transition-[background-color,border-color] hover:border-[#0e0e10] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#d4cec2] bg-[#fcfbf8]/90 px-6 py-3 text-sm font-medium text-[#141413] backdrop-blur-md transition-[background-color,border-color] hover:border-[#141413] hover:bg-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
                   >
                     <span>Get in Touch</span>
                   </a>
@@ -483,10 +518,10 @@ export default function App() {
 
             {/* Interactive Security Dossier Card */}
             <motion.div
-              style={{ y: heroCardY, scale: heroCardScale, perspective: 1100 }}
-              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              style={{ y: heroCardY, perspective: 1100 }}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.75, delay: 0.16, ease: EASE }}
+              transition={{ duration: 0.7, delay: 0.14, ease: EASE }}
               className="w-full max-w-[440px] shrink-0"
             >
               <motion.div
@@ -495,60 +530,55 @@ export default function App() {
                   rotateY: cardRotateY,
                   transformStyle: 'preserve-3d',
                 }}
-                className="relative overflow-hidden rounded-3xl border border-black/10 bg-[#0d0e11] p-6 text-zinc-100 shadow-[0_30px_70px_-20px_rgba(14,14,16,0.38)]"
+                className="relative overflow-hidden rounded-3xl border border-[#2a2b27] bg-[#141513] p-6 text-[#f4f1ea] shadow-[0_28px_64px_-20px_rgba(20,20,19,0.34)]"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-16 right-0 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl"
-                />
-
-                <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
+                <div className="relative z-10 flex items-center justify-between border-b border-[#f4f1ea]/10 pb-4">
+                  <div className="flex items-center gap-2 font-mono text-xs text-[#a7a49a]">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     <span translate="no">hemanth@sec-lab</span>
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                  <span className="rounded-full border border-[#f4f1ea]/12 bg-[#f4f1ea]/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-[#d6d2c7]">
                     CSE · 2027
                   </span>
                 </div>
 
                 <div className="relative z-10 mt-5 space-y-3 font-mono text-xs">
-                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <span className="text-zinc-400">Focus</span>
-                    <span className="text-white">AppSec &amp; Full-Stack</span>
+                  <div className="flex items-center justify-between rounded-xl border border-[#f4f1ea]/10 bg-[#f4f1ea]/[0.03] px-3.5 py-2.5">
+                    <span className="text-[#a7a49a]">Focus</span>
+                    <span className="text-[#fcfbf8]">AppSec &amp; Full-Stack</span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <span className="text-zinc-400">Flagship</span>
+                  <div className="flex items-center justify-between rounded-xl border border-[#f4f1ea]/10 bg-[#f4f1ea]/[0.03] px-3.5 py-2.5">
+                    <span className="text-[#a7a49a]">Flagship</span>
                     <a
                       href="https://shipsafe-sooty.vercel.app/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded text-emerald-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
+                      className="inline-flex items-center gap-1 rounded text-emerald-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
                     >
                       <span translate="no">ShipSafe</span>
                       <ArrowUpRight size={13} aria-hidden="true" />
                     </a>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
-                    <span className="text-zinc-400">Research</span>
+                  <div className="flex items-center justify-between rounded-xl border border-[#f4f1ea]/10 bg-[#f4f1ea]/[0.03] px-3.5 py-2.5">
+                    <span className="text-[#a7a49a]">Research</span>
                     <a
                       href="#projects"
                       onClick={(e) => {
                         e.preventDefault();
                         scrollToSection('projects');
                       }}
-                      className="rounded text-amber-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
+                      className="rounded text-amber-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200/60"
                     >
                       <span translate="no">SteelBOX</span> Container CLI
                     </a>
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-5 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
+                <div className="relative z-10 mt-5 flex flex-wrap gap-1.5 border-t border-[#f4f1ea]/10 pt-4">
                   {['Next.js', 'Python', 'Docker', 'Security Audits'].map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 font-mono text-[10px] text-zinc-300"
+                      className="rounded-full border border-[#f4f1ea]/12 bg-[#f4f1ea]/[0.05] px-2.5 py-1 font-mono text-[10px] text-[#d6d2c7]"
                     >
                       {tag}
                     </span>
@@ -564,9 +594,9 @@ export default function App() {
               e.preventDefault();
               scrollToSection('about');
             }}
-            className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-zinc-500 uppercase hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
-            animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-[#525049] uppercase hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
+            animate={{ y: [0, 4, 0] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
           >
             <span>Scroll</span>
             <ArrowDown size={13} aria-hidden="true" />
@@ -574,11 +604,12 @@ export default function App() {
         </section>
 
         {/* ================================================================
-           ABOUT SECTION
+           ABOUT SECTION (with subtle editorial counter-parallax)
            ================================================================ */}
         <section
           id="about"
-          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          ref={aboutRef}
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-[#e2ddd3] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mb-12">
             <TextReveal
@@ -591,39 +622,39 @@ export default function App() {
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
             <motion.div
               className="flex flex-col gap-5"
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.65, ease: EASE }}
+              transition={{ duration: 0.55, ease: EASE }}
             >
-              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
-                I&apos;m <strong className="font-medium text-[#0e0e10]">K Hemanth Sai Venkat</strong>,
+              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl">
+                I&apos;m <strong className="font-medium text-[#141413]">K Hemanth Sai Venkat</strong>,
                 a final-year B.Tech Computer Science student specializing in{' '}
-                <strong className="font-medium text-[#0e0e10]">Cybersecurity</strong> (8+ CGPA).
+                <strong className="font-medium text-[#141413]">Cybersecurity</strong> (8+ CGPA).
               </p>
-              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
+              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl">
                 With a security-first mindset, I build passive web security auditors, inspect
                 container runtime snapshots, and engineer full-stack React, Next.js, and Node.js
                 applications with defensive defaults.
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-1 gap-3.5">
+            <motion.div style={{ y: aboutSkillsY }} className="grid grid-cols-1 gap-3.5">
               {SKILL_GROUPS.map((group, idx) => {
                 const Icon = group.icon;
                 return (
                   <motion.div
                     key={group.title}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.55, delay: idx * 0.07, ease: EASE }}
+                    transition={{ duration: 0.5, delay: idx * 0.05, ease: EASE }}
                   >
                     <SpotlightCard className="p-5 transition-transform duration-300 hover:-translate-y-0.5">
-                      <div className="mb-3.5 flex items-center gap-2.5 text-sm font-medium text-[#0e0e10]">
+                      <div className="mb-3.5 flex items-center gap-2.5 text-sm font-medium text-[#141413]">
                         <span
                           aria-hidden="true"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f5f4f0]"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#e2ddd3] bg-[#f4f1ea] text-[#166534]"
                         >
                           <Icon size={15} strokeWidth={1.9} />
                         </span>
@@ -633,7 +664,7 @@ export default function App() {
                         {group.skills.map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-full border border-black/[0.08] bg-[#f5f4f0] px-3 py-1 text-xs font-normal text-zinc-700 transition-colors hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white"
+                            className="rounded-full border border-[#e2ddd3] bg-[#f4f1ea] px-3 py-1 text-xs font-normal text-[#383631] transition-colors hover:border-[#166534] hover:bg-[#e7f0ea] hover:text-[#14532d]"
                           >
                             {skill}
                           </span>
@@ -643,16 +674,17 @@ export default function App() {
                   </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
           </div>
         </section>
 
         {/* ================================================================
-           PROJECTS SECTION
+           PROJECTS SECTION (with subtle column parallax)
            ================================================================ */}
         <section
           id="projects"
-          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          ref={projectsRef}
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-[#e2ddd3] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mb-12">
             <TextReveal
@@ -666,28 +698,29 @@ export default function App() {
             {PROJECTS.map((project, idx) => (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 28 }}
+                style={{ y: idx === 0 ? projectLeftY : projectRightY }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.16 }}
-                transition={{ duration: 0.65, delay: idx * 0.1, ease: EASE }}
-                whileHover={{ y: -6, transition: { duration: 0.25, ease: EASE } }}
+                transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE }}
+                whileHover={{ y: -4, transition: { duration: 0.25, ease: EASE } }}
                 className="group"
               >
-                <SpotlightCard className="flex h-full flex-col gap-5 p-5 shadow-[0_6px_26px_-14px_rgba(14,14,16,0.08)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(14,14,16,0.16)]">
+                <SpotlightCard className="flex h-full flex-col gap-5 p-5 shadow-[0_8px_28px_-14px_rgba(20,20,19,0.08)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(20,20,19,0.14)]">
                   <TerminalPreview project={project} />
 
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="text-2xl font-medium tracking-tight text-[#0e0e10]">
+                      <h3 className="text-2xl font-medium tracking-tight text-[#141413]">
                         <span translate="no">{project.title}</span>
                       </h3>
-                      <span className="text-sm text-zinc-500">{project.subtitle}</span>
+                      <span className="text-sm text-[#525049]">{project.subtitle}</span>
                     </div>
                     <span
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider uppercase ${
                         project.isLive
-                          ? 'bg-emerald-500/10 text-emerald-700'
-                          : 'bg-amber-500/10 text-amber-700'
+                          ? 'bg-[#e7f0ea] text-[#14532d]'
+                          : 'bg-[#f7efe2] text-[#9a5b13]'
                       }`}
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -695,16 +728,16 @@ export default function App() {
                     </span>
                   </div>
 
-                  <p className="text-[15px] font-light leading-relaxed text-zinc-600">
+                  <p className="text-[15px] font-light leading-relaxed text-[#525049]">
                     {project.description}
                   </p>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-4">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#e2ddd3] pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.tech.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-black/[0.08] bg-[#f5f4f0] px-2.5 py-1 text-xs text-zinc-600"
+                          className="rounded-full border border-[#e2ddd3] bg-[#f4f1ea] px-2.5 py-1 text-xs text-[#525049]"
                         >
                           {tag}
                         </span>
@@ -717,7 +750,7 @@ export default function App() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#0e0e10] transition-[background-color,border-color,color] hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-3.5 text-xs font-medium text-[#141413] transition-[background-color,border-color,color] hover:border-[#141413] hover:bg-[#141413] hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
                           title="GitHub Code"
                         >
                           <GithubIcon size={14} />
@@ -729,14 +762,14 @@ export default function App() {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0e0e10] px-3.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#141413] px-3.5 text-xs font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
                           title="Live Demo"
                         >
                           <span>Live Demo</span>
                           <ArrowUpRight size={14} aria-hidden="true" />
                         </a>
                       ) : (
-                        <span className="rounded-full border border-dashed border-black/20 px-3 py-1.5 font-mono text-[11px] text-zinc-500">
+                        <span className="rounded-full border border-dashed border-[#c9c2b4] px-3 py-1.5 font-mono text-[11px] text-[#525049]">
                           Local Research
                         </span>
                       )}
@@ -753,7 +786,7 @@ export default function App() {
            ================================================================ */}
         <section
           id="journey"
-          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-[#e2ddd3] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mb-12">
             <TextReveal
@@ -767,29 +800,29 @@ export default function App() {
             {JOURNEY.map((item, idx) => (
               <motion.div
                 key={item.num}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE }}
-                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-black/[0.08] px-3 py-6 transition-[background-color,transform] duration-300 hover:translate-x-1 hover:bg-white md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
+                transition={{ duration: 0.5, delay: idx * 0.05, ease: EASE }}
+                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-[#e2ddd3] px-3 py-6 transition-[background-color,transform] duration-300 hover:translate-x-1 hover:bg-[#fcfbf8] md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
               >
-                <div className="font-mono text-xs text-zinc-400 tabular-nums">{item.num}</div>
+                <div className="font-mono text-xs text-[#6e6b62] tabular-nums">{item.num}</div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-medium text-[#0e0e10]">{item.title}</span>
-                    <span className="rounded-full bg-zinc-200/70 px-2 py-0.5 font-mono text-[10px] tracking-wide text-zinc-600 uppercase">
+                    <span className="text-lg font-medium text-[#141413]">{item.title}</span>
+                    <span className="rounded-full bg-[#eae5da] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#525049] uppercase">
                       {item.type}
                     </span>
                   </div>
-                  <span className="text-sm text-zinc-500">{item.subtitle}</span>
+                  <span className="text-sm text-[#525049]">{item.subtitle}</span>
                 </div>
 
-                <p className="text-sm font-light leading-relaxed text-zinc-600 md:text-[15px]">
+                <p className="text-sm font-light leading-relaxed text-[#525049] md:text-[15px]">
                   {item.desc}
                 </p>
 
-                <div className="font-mono text-xs text-zinc-500 tabular-nums md:text-right">
+                <div className="font-mono text-xs text-[#525049] tabular-nums md:text-right">
                   {item.date}
                 </div>
               </motion.div>
@@ -802,7 +835,7 @@ export default function App() {
            ================================================================ */}
         <section
           id="contact"
-          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-[#e2ddd3] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mb-12">
             <TextReveal
@@ -815,15 +848,15 @@ export default function App() {
           <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1.35fr]">
             <motion.div
               className="flex flex-col gap-4"
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, ease: EASE }}
+              transition={{ duration: 0.55, ease: EASE }}
             >
-              <div className="flex flex-wrap items-center gap-3 border-b border-black/[0.08] pb-4">
+              <div className="flex flex-wrap items-center gap-3 border-b border-[#e2ddd3] pb-4">
                 <a
                   href="mailto:hemaxtth@gmail.com"
-                  className="rounded text-xl font-normal text-zinc-700 transition-colors hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
+                  className="rounded text-xl font-normal text-[#383631] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
                 >
                   hemaxtth@gmail.com
                 </a>
@@ -831,10 +864,10 @@ export default function App() {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-live="polite"
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40 ${
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50 ${
                     copiedEmail
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
-                      : 'border-black/15 bg-white text-zinc-600 hover:border-[#0e0e10] hover:text-[#0e0e10]'
+                      ? 'border-[#166534]/35 bg-[#e7f0ea] text-[#14532d]'
+                      : 'border-[#d4cec2] bg-[#fcfbf8] text-[#525049] hover:border-[#141413] hover:text-[#141413]'
                   }`}
                 >
                   {copiedEmail ? (
@@ -850,7 +883,7 @@ export default function App() {
                 href="https://www.linkedin.com/in/hemanth-k-57a977343/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-zinc-600 transition-[color,transform] hover:translate-x-1 hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
+                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight size={18} aria-hidden="true" />
@@ -860,7 +893,7 @@ export default function App() {
                 href="https://github.com/Hemanth7513"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-zinc-600 transition-[color,transform] hover:translate-x-1 hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
+                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
               >
                 <span>GitHub</span>
                 <ArrowUpRight size={18} aria-hidden="true" />
@@ -868,15 +901,15 @@ export default function App() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: EASE }}
+              transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
             >
-              <SpotlightCard className="p-7 shadow-[0_10px_30px_-16px_rgba(14,14,16,0.08)] sm:p-8">
+              <SpotlightCard className="p-7 shadow-[0_10px_30px_-16px_rgba(20,20,19,0.08)] sm:p-8">
                 {formStatus === 'sent' ? (
                   <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
-                    <p className="text-base font-medium leading-relaxed text-emerald-700">
+                    <p className="text-base font-medium leading-relaxed text-[#14532d]">
                       Your email draft has been opened for{' '}
                       <span className="underline">hemaxtth@gmail.com</span>. Looking forward to
                       connecting!
@@ -884,7 +917,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setFormStatus('idle')}
-                      className="cursor-pointer rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-[#0e0e10] transition-colors hover:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
+                      className="cursor-pointer rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
                     >
                       Send Another Message
                     </button>
@@ -894,7 +927,7 @@ export default function App() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-name"
-                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-[#525049] uppercase"
                       >
                         Name
                       </label>
@@ -907,14 +940,14 @@ export default function App() {
                         placeholder="Arjun Sharma…"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
+                        className="rounded-sm border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-email"
-                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-[#525049] uppercase"
                       >
                         Email
                       </label>
@@ -928,14 +961,14 @@ export default function App() {
                         placeholder="arjun@example.com…"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className="rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
+                        className="rounded-sm border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-msg"
-                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-[#525049] uppercase"
                       >
                         Message
                       </label>
@@ -947,7 +980,7 @@ export default function App() {
                         placeholder="Hello, let’s talk about…"
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="resize-y rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
+                        className="resize-y rounded-sm border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
                       />
                     </div>
 
@@ -955,7 +988,7 @@ export default function App() {
                       <motion.button
                         type="submit"
                         whileTap={{ scale: 0.98 }}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0e0e10] px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#141413] px-7 py-3 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
                       >
                         <span>Send Message</span>
                         <Send size={14} aria-hidden="true" />
@@ -974,16 +1007,16 @@ export default function App() {
          ================================================================ */}
       <footer
         ref={footerRef}
-        className="relative z-[1] flex flex-col gap-14 overflow-hidden bg-[#0e0e10] px-6 pt-20 pb-9 text-white sm:px-8"
+        className="relative z-[1] flex flex-col gap-14 overflow-hidden bg-[#141413] px-6 pt-20 pb-9 text-[#f4f1ea] sm:px-8"
       >
         <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-start justify-between gap-10">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] tracking-widest text-white/45 uppercase">
+            <span className="font-mono text-[11px] tracking-widest text-[#f4f1ea]/50 uppercase">
               Available for internships &amp; full-time roles
             </span>
             <a
               href="mailto:hemaxtth@gmail.com"
-              className="rounded text-[clamp(1.6rem,3.6vw,3rem)] font-light lowercase text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+              className="rounded text-[clamp(1.6rem,3.6vw,3rem)] font-light lowercase text-[#f4f1ea]/85 transition-colors hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/50"
             >
               hemaxtth@gmail.com
             </a>
@@ -991,14 +1024,14 @@ export default function App() {
 
           <div className="grid grid-cols-2 gap-10">
             <div className="flex flex-col gap-2">
-              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/45 uppercase">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-[#f4f1ea]/45 uppercase">
                 Socials
               </span>
               <a
                 href="https://github.com/Hemanth7513"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="rounded text-sm text-[#f4f1ea]/75 transition-[color,transform] hover:translate-x-0.5 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/50"
               >
                 GitHub
               </a>
@@ -1006,14 +1039,14 @@ export default function App() {
                 href="https://www.linkedin.com/in/hemanth-k-57a977343/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                className="rounded text-sm text-[#f4f1ea]/75 transition-[color,transform] hover:translate-x-0.5 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/50"
               >
                 LinkedIn
               </a>
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/45 uppercase">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-[#f4f1ea]/45 uppercase">
                 Navigation
               </span>
               {NAV_ITEMS.map((item) => (
@@ -1024,7 +1057,7 @@ export default function App() {
                     e.preventDefault();
                     scrollToSection(item.id);
                   }}
-                  className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                  className="rounded text-sm text-[#f4f1ea]/75 transition-[color,transform] hover:translate-x-0.5 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/50"
                 >
                   {item.label}
                 </a>
@@ -1034,20 +1067,20 @@ export default function App() {
         </div>
 
         <motion.div
-          className="pointer-events-none text-center text-[min(17vw,14rem)] font-extrabold lowercase leading-[0.82] tracking-[-0.05em] text-white/[0.045] select-none will-change-transform"
+          className="pointer-events-none text-center text-[min(17vw,14rem)] font-extrabold lowercase leading-[0.82] tracking-[-0.05em] text-[#f4f1ea]/[0.05] select-none will-change-transform"
           style={{ y: footerWordmarkY, opacity: footerWordmarkOpacity }}
           aria-hidden="true"
         >
           hemanth
         </motion.div>
 
-        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50">
+        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-4 border-t border-[#f4f1ea]/10 pt-6 text-xs text-[#f4f1ea]/55">
           <span>&copy; {new Date().getFullYear()} K Hemanth Sai Venkat</span>
           <span>Cybersecurity Student Portfolio</span>
           <button
             type="button"
             onClick={() => scrollToSection('hero')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f4f1ea]/15 bg-[#f4f1ea]/[0.08] px-3.5 py-1.5 text-xs text-[#f4f1ea]/85 transition-colors hover:bg-[#f4f1ea]/15 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
           >
             <span>Back to top</span>
             <ArrowUp size={13} aria-hidden="true" />

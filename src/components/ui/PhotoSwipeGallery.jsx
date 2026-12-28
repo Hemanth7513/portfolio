@@ -33,7 +33,7 @@ export default function PhotoSwipeGallery({ items }) {
           data-pswp-width={item.width}
           data-pswp-height={item.height}
           aria-label={`Open ${item.alt} in gallery`}
-          className="group relative aspect-[16/10] overflow-hidden rounded-lg border border-black/10 bg-[#0d0e11] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/50 focus-visible:ring-offset-2"
+          className="group relative aspect-[16/10] overflow-hidden rounded-lg border border-[#e2ddd3] bg-[#141513] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/60 focus-visible:ring-offset-2"
         >
           <img
             src={item.src}
@@ -45,7 +45,7 @@ export default function PhotoSwipeGallery({ items }) {
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+            className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#141413]/75 text-[#fcfbf8] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
           >
             <Expand size={11} />
           </span>

@@ -15,22 +15,14 @@ export default function TerminalPreview({ project }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative flex min-h-[245px] w-full flex-col justify-between overflow-hidden rounded-xl border border-black/10 bg-[#0d0e11] p-4 text-zinc-100 sm:p-5">
-        <div
-          aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute -top-12 left-1/2 h-48 w-80 -translate-x-1/2 rounded-full blur-3xl transition-transform duration-500 group-hover:scale-110',
-            isLive ? 'bg-emerald-500/20' : 'bg-amber-500/15'
-          )}
-        />
-
+      <div className="relative flex min-h-[245px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#2a2b27] bg-[#141513] p-4 text-[#f4f1ea] sm:p-5">
         {/* Top Chrome + Interactive Tabs */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-zinc-400">
+          <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-[#a7a49a]">
             <div className="flex shrink-0 gap-1.5" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-white/20" />
-              <span className="h-2 w-2 rounded-full bg-white/20" />
-              <span className="h-2 w-2 rounded-full bg-white/20" />
+              <span className="h-2 w-2 rounded-full bg-[#f4f1ea]/20" />
+              <span className="h-2 w-2 rounded-full bg-[#f4f1ea]/20" />
+              <span className="h-2 w-2 rounded-full bg-[#f4f1ea]/20" />
             </div>
             <span className="truncate">{preview.domain}</span>
           </div>
@@ -38,7 +30,7 @@ export default function TerminalPreview({ project }) {
           <div
             role="tablist"
             aria-label={`${project.title} preview views`}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-0.5"
+            className="flex items-center gap-1 rounded-full border border-[#f4f1ea]/12 bg-[#f4f1ea]/[0.04] p-0.5"
           >
             {preview.tabs.map((tab, idx) => {
               const selected = idx === activeTab;
@@ -50,15 +42,15 @@ export default function TerminalPreview({ project }) {
                   type="button"
                   onClick={() => setActiveTab(idx)}
                   className={cn(
-                    'relative cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
-                    selected ? 'text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
+                    'relative cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60',
+                    selected ? 'text-[#141413]' : 'text-[#a7a49a] hover:text-[#f4f1ea]'
                   )}
                 >
                   {selected && (
                     <motion.span
                       layoutId={`term-tab-${project.id}`}
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-zinc-100"
+                      className="absolute inset-0 rounded-full bg-[#f4f1ea]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -71,12 +63,12 @@ export default function TerminalPreview({ project }) {
         {/* Main View Area */}
         <div className="relative z-10 my-auto py-3">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-medium text-white sm:text-base">
+            <div className="flex items-center gap-2 text-sm font-medium text-[#fcfbf8] sm:text-base">
               <Icon
                 size={17}
                 strokeWidth={1.9}
                 aria-hidden="true"
-                className={isLive ? 'text-emerald-400' : 'text-amber-400'}
+                className={isLive ? 'text-emerald-400' : 'text-amber-300'}
               />
               <span>{project.title}</span>
             </div>
@@ -84,8 +76,8 @@ export default function TerminalPreview({ project }) {
               className={cn(
                 'rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide',
                 isLive
-                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-500/30 bg-amber-500/15 text-amber-300'
+                  ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
+                  : 'border-amber-300/25 bg-amber-300/10 text-amber-200'
               )}
             >
               {preview.badge}
@@ -96,9 +88,9 @@ export default function TerminalPreview({ project }) {
             {currentTab.castSrc ? (
               <motion.div
                 key={currentTab.label}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.18 }}
               >
                 <AsciinemaEmbed src={currentTab.castSrc} />
@@ -106,16 +98,16 @@ export default function TerminalPreview({ project }) {
             ) : (
               <motion.div
                 key={currentTab.label}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.18 }}
-                className="space-y-1.5 rounded-lg border border-white/[0.08] bg-black/40 p-2.5 font-mono text-[11px]"
+                className="space-y-1.5 rounded-lg border border-[#f4f1ea]/10 bg-black/35 p-2.5 font-mono text-[11px]"
               >
                 {currentTab.lines.map((line) => (
                   <div key={line.label} className="flex items-center justify-between gap-3">
-                    <span className="truncate text-zinc-400">{line.label}</span>
-                    <span className={line.ok ? 'text-emerald-400' : 'text-amber-300'}>
+                    <span className="truncate text-[#a7a49a]">{line.label}</span>
+                    <span className={line.ok ? 'text-emerald-300' : 'text-amber-200'}>
                       {line.status}
                     </span>
                   </div>
@@ -130,7 +122,7 @@ export default function TerminalPreview({ project }) {
           {preview.checks.map((check) => (
             <span
               key={check}
-              className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] text-zinc-300"
+              className="rounded-md border border-[#f4f1ea]/10 bg-[#f4f1ea]/[0.05] px-2 py-0.5 font-mono text-[10px] text-[#d6d2c7]"
             >
               {check}
             </span>
@@ -138,10 +130,9 @@ export default function TerminalPreview({ project }) {
         </div>
       </div>
 
-      {/* PhotoSwipe Screenshot Gallery when provided */}
       {preview.gallery && (
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+          <span className="font-mono text-[10px] tracking-wider text-[#6e6b62] uppercase">
             Screenshots (Click to zoom)
           </span>
           <PhotoSwipeGallery items={preview.gallery} />

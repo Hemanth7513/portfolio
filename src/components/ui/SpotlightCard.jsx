@@ -2,12 +2,12 @@ import React, { useRef, useState } from 'react';
 import { cn } from '../../lib/utils';
 
 /**
- * ForgeUI / Uilora-style cursor-tracking radial spotlight container.
+ * Editorial ivory surface with restrained cursor-tracking spotlight.
  */
 export default function SpotlightCard({
   children,
   className = '',
-  spotlightColor = 'rgba(14, 14, 16, 0.06)',
+  spotlightColor = 'rgba(22, 101, 52, 0.055)',
   as: Component = 'div',
   ...props
 }) {
@@ -34,7 +34,7 @@ export default function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-black/[0.08] bg-white transition-colors duration-300 hover:border-black/[0.16]',
+        'relative overflow-hidden rounded-2xl border border-[#e2ddd3] bg-[#fcfbf8] transition-colors duration-300 hover:border-[#c9c2b4]',
         className
       )}
       {...props}
@@ -44,7 +44,7 @@ export default function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity: coords.opacity,
-          background: `radial-gradient(480px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 65%)`,
+          background: `radial-gradient(460px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 68%)`,
         }}
       />
       <div className="relative z-10 h-full">{children}</div>
