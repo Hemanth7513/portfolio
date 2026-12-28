@@ -176,7 +176,7 @@ const JOURNEY = [
     num: '01',
     title: 'B.Tech CSE (Cybersecurity)',
     type: 'Education',
-    subtitle: 'Final Year · 8+ CGPA',
+    subtitle: 'Final Year',
     desc: 'Analyzing container threat vectors, auditing network protocols, and developing automated scanning scripts.',
     date: '2023 – Present',
   },
@@ -630,7 +630,7 @@ export default function App() {
               <p className="max-w-[65ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl">
                 I&apos;m <strong className="font-medium text-[#141413]">K Hemanth Sai Venkat</strong>,
                 a final-year B.Tech Computer Science student specializing in{' '}
-                <strong className="font-medium text-[#141413]">Cybersecurity</strong> (8+ CGPA).
+                <strong className="font-medium text-[#141413]">Cybersecurity</strong>.
               </p>
               <p className="max-w-[65ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl">
                 With a security-first mindset, I build passive web security auditors, inspect
