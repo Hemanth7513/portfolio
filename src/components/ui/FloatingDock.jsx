@@ -1,12 +1,12 @@
-import React, { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 const EASE = [0.16, 1, 0.3, 1];
 
 /**
- * Clean floating navigation bar with inline desktop links and a mobile drawer.
+ * Scroll-aware floating navigation bar with active sliding pill and mobile drawer.
  */
 export default function FloatingDock({
   navItems,
@@ -15,7 +15,16 @@ export default function FloatingDock({
   setMenuOpen,
   onNavigate,
 }) {
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
   const activeLabel = navItems.find((n) => n.id === activeSection)?.label || 'Home';
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const isPastHero = latest > 72;
+    if (isPastHero !== scrolled) {
+      setScrolled(isPastHero);
+    }
+  });
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -34,7 +43,10 @@ export default function FloatingDock({
           transition={{ duration: 0.28, ease: EASE }}
           aria-label="Primary Navigation"
           className={cn(
-            'pointer-events-auto flex flex-col overflow-hidden border border-[#f4f1ea]/12 bg-[#141413]/95 text-[#f4f1ea] shadow-[0_14px_36px_-14px_rgba(20,20,19,0.32)] backdrop-blur-md transition-[border-radius,padding] duration-300',
+            'pointer-events-auto flex flex-col overflow-hidden border bg-[#141413]/95 text-[#f4f1ea] backdrop-blur-md transition-[border-radius,padding,border-color,box-shadow] duration-300',
+            scrolled
+              ? 'border-[#f4f1ea]/16 shadow-[0_18px_42px_-14px_rgba(20,20,19,0.42)]'
+              : 'border-[#f4f1ea]/10 shadow-[0_10px_28px_-14px_rgba(20,20,19,0.24)]',
             menuOpen
               ? 'w-[min(94vw,24rem)] rounded-2xl p-3.5 md:w-auto md:rounded-full md:px-3 md:py-1.5'
               : 'w-[min(94vw,22rem)] rounded-full px-3 py-1.5 pl-4 md:w-auto'
@@ -47,7 +59,7 @@ export default function FloatingDock({
                 e.preventDefault();
                 onNavigate('hero');
               }}
-              className="shrink-0 rounded-full px-1 py-1 text-sm font-semibold tracking-tight text-[#f4f1ea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
+              className="shrink-0 rounded-full px-1 py-1 text-sm font-semibold tracking-tight text-[#f4f1ea] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
             >
               <span translate="no">Hemanth</span>
             </a>

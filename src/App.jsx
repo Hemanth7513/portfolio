@@ -7,13 +7,16 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useMotionValue,
+  useMotionTemplate,
 } from 'framer-motion';
 import { ArrowUpRight, ArrowDown, ArrowUp, Copy, Check } from 'lucide-react';
 
 import FloatingDock from './components/ui/FloatingDock';
 import CommandMenu from './components/ui/CommandMenu';
 import TextReveal from './components/ui/TextReveal';
-import ShipSafeShowcase from './components/ui/ShipSafeShowcase';
+import SectionRule from './components/ui/SectionRule';
+import ShipSafeInteractiveDemo from './components/ui/ShipSafeInteractiveDemo';
 import AsciinemaEmbed from './components/ui/AsciinemaEmbed';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -42,27 +45,6 @@ const SKILLS = [
   {
     category: 'Tools',
     items: 'Git · Docker · Linux',
-  },
-];
-
-const SHIPSAFE_GALLERY = [
-  {
-    src: '/gallery/shipsafe-home.png',
-    width: 1280,
-    height: 800,
-    alt: 'ShipSafe web application security auditor',
-  },
-  {
-    src: '/gallery/shipsafe-mobile.png',
-    width: 390,
-    height: 844,
-    alt: 'ShipSafe mobile layout',
-  },
-  {
-    src: '/gallery/shipsafe-banner.svg',
-    width: 1200,
-    height: 360,
-    alt: 'ShipSafe architecture overview',
   },
 ];
 
@@ -135,12 +117,24 @@ export default function App() {
     restDelta: 0.001,
   });
 
-  // Restrained vertical parallax only—no horizontal drift or opacity fade-out
+  // Subtle hero pointer ambient wash (zero re-renders)
+  const ambientX = useSpring(useMotionValue(50), { stiffness: 90, damping: 28 });
+  const ambientY = useSpring(useMotionValue(40), { stiffness: 90, damping: 28 });
+  const heroAmbientBg = useMotionTemplate`radial-gradient(640px circle at ${ambientX}% ${ambientY}%, rgba(22, 101, 52, 0.05), transparent 68%)`;
+
+  const handleHeroMouseMove = (e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    ambientX.set(((e.clientX - rect.left) / rect.width) * 100);
+    ambientY.set(((e.clientY - rect.top) / rect.height) * 100);
+  };
+
+  // Restrained vertical scroll parallax
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const heroY = useSpring(useTransform(heroScroll, [0, 1], [0, -24]), {
+  const heroY = useSpring(useTransform(heroScroll, [0, 1], [0, -26]), {
     stiffness: 120,
     damping: 28,
   });
@@ -149,11 +143,11 @@ export default function App() {
     target: projectsRef,
     offset: ['start end', 'end start'],
   });
-  const shipSafeMediaY = useSpring(useTransform(projectsScroll, [0, 1], [10, -10]), {
+  const shipSafeMediaY = useSpring(useTransform(projectsScroll, [0, 1], [12, -12]), {
     stiffness: 110,
     damping: 28,
   });
-  const steelBoxMediaY = useSpring(useTransform(projectsScroll, [0, 1], [14, -14]), {
+  const steelBoxMediaY = useSpring(useTransform(projectsScroll, [0, 1], [16, -16]), {
     stiffness: 110,
     damping: 28,
   });
@@ -212,6 +206,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <div className="paper-grain" aria-hidden="true" />
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1300] focus:rounded-full focus:bg-[#141413] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#fcfbf8]"
@@ -242,68 +238,79 @@ export default function App() {
         onCopyEmail={handleCopyEmail}
       />
 
-      <main id="main-content">
+      <main id="main-content" className="relative z-[1]">
         {/* ================================================================
            HERO
            ================================================================ */}
         <section
           id="hero"
           ref={heroRef}
-          className="mx-auto flex min-h-[82svh] max-w-[1040px] flex-col justify-center px-6 pt-32 pb-20 sm:px-8"
+          onMouseMove={handleHeroMouseMove}
+          className="relative overflow-hidden"
         >
-          <motion.div style={{ y: heroY }} className="flex flex-col items-start gap-6">
-            <TextReveal
-              as="h1"
-              immediate
-              delay={0.04}
-              text="K Hemanth Sai Venkat"
-              className="text-[clamp(2.6rem,6vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-[#141413]"
-            />
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{ background: heroAmbientBg }}
+          />
 
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
-              className="max-w-[52ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl"
-            >
-              Final-year B.Tech CSE (Cybersecurity) student building web security auditors,
-              container vulnerability scanners, and full-stack software.
-            </motion.p>
+          <div className="relative z-10 mx-auto flex min-h-[82svh] max-w-[1040px] flex-col justify-center px-6 pt-32 pb-20 sm:px-8">
+            <motion.div style={{ y: heroY }} className="flex flex-col items-start gap-6">
+              <TextReveal
+                as="h1"
+                immediate
+                delay={0.04}
+                text="K Hemanth Sai Venkat"
+                className="text-[clamp(2.6rem,6vw,4.75rem)] font-semibold leading-[1.03] tracking-[-0.04em] text-[#141413]"
+              />
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
-              className="mt-2 flex flex-wrap items-center gap-6"
-            >
-              <a
-                href="#projects"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('projects');
-                }}
-                className="group inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 active:scale-[0.98]"
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.22, ease: EASE }}
+                className="max-w-[52ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl"
               >
-                <span>View Projects</span>
-                <ArrowDown
-                  size={15}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-y-0.5"
-                />
-              </a>
+                Final-year B.Tech CSE (Cybersecurity) student building web security auditors,
+                container vulnerability scanners, and full-stack software.
+              </motion.p>
 
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection('contact');
-                }}
-                className="border-b border-[#c9c2b4] pb-0.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#166534] hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.3, ease: EASE }}
+                className="mt-2 flex flex-wrap items-center gap-6"
               >
-                Get in Touch
-              </a>
+                <motion.a
+                  href="#projects"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('projects');
+                  }}
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
+                >
+                  <span>View Projects</span>
+                  <ArrowDown
+                    size={15}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-y-0.5"
+                  />
+                </motion.a>
+
+                <a
+                  href="#contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('contact');
+                  }}
+                  className="editorial-link text-sm font-medium text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                >
+                  Get in Touch
+                </a>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
         </section>
 
         {/* ================================================================
@@ -311,40 +318,57 @@ export default function App() {
            ================================================================ */}
         <section
           id="about"
-          className="mx-auto max-w-[1040px] scroll-mt-24 border-t border-[#e2ddd3] px-6 py-20 sm:px-8"
+          className="mx-auto max-w-[1040px] scroll-mt-24 px-6 py-20 sm:px-8"
         >
-          <TextReveal
-            as="h2"
-            text="About"
-            className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
-          />
+          <SectionRule />
+          <div className="pt-16">
+            <TextReveal
+              as="h2"
+              text="About"
+              className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
+            />
 
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr]">
-            <div className="flex flex-col gap-5">
-              <p className="max-w-[60ch] text-base font-light leading-relaxed text-[#525049] sm:text-lg">
-                I study Cybersecurity in my final year of B.Tech CSE. My work sits between
-                application security and full-stack development—understanding how systems fail in
-                practice and writing tools that catch those issues early.
-              </p>
-              <p className="max-w-[60ch] text-base font-light leading-relaxed text-[#525049] sm:text-lg">
-                Recently, I shipped <strong className="font-medium text-[#141413]">ShipSafe</strong>{' '}
-                in TypeScript and Next.js for passive HTTP security hygiene checks, and I am
-                building <strong className="font-medium text-[#141413]">SteelBOX</strong> in Python
-                for container runtime snapshot analysis.
-              </p>
+            <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr]">
+              <motion.div
+                initial={{ y: 10 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="flex flex-col gap-5"
+              >
+                <p className="max-w-[60ch] text-base font-light leading-relaxed text-[#525049] sm:text-lg">
+                  I study Cybersecurity in my final year of B.Tech CSE. My work sits between
+                  application security and full-stack development—understanding how systems fail in
+                  practice and writing tools that catch those issues early.
+                </p>
+                <p className="max-w-[60ch] text-base font-light leading-relaxed text-[#525049] sm:text-lg">
+                  Recently, I shipped <strong className="font-medium text-[#141413]">ShipSafe</strong>{' '}
+                  in TypeScript and Next.js for passive HTTP security hygiene checks, and I am
+                  building <strong className="font-medium text-[#141413]">SteelBOX</strong> in Python
+                  for container runtime snapshot analysis.
+                </p>
+              </motion.div>
+
+              <dl className="divide-y divide-[#e2ddd3] border-t border-b border-[#e2ddd3]">
+                {SKILLS.map((row, idx) => (
+                  <motion.div
+                    key={row.category}
+                    initial={{ y: 8 }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.45, delay: idx * 0.05, ease: EASE }}
+                    className="group grid grid-cols-1 gap-1 px-2 py-4 transition-[background-color,transform] duration-200 hover:translate-x-1 hover:bg-[#fcfbf8]/70 sm:grid-cols-[140px_1fr] sm:items-baseline sm:gap-4"
+                  >
+                    <dt className="text-sm font-medium text-[#141413] transition-colors group-hover:text-[#166534]">
+                      {row.category}
+                    </dt>
+                    <dd className="text-sm font-light leading-relaxed text-[#525049]">
+                      {row.items}
+                    </dd>
+                  </motion.div>
+                ))}
+              </dl>
             </div>
-
-            <dl className="divide-y divide-[#e2ddd3] border-t border-b border-[#e2ddd3]">
-              {SKILLS.map((row) => (
-                <div
-                  key={row.category}
-                  className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[140px_1fr] sm:items-baseline sm:gap-4"
-                >
-                  <dt className="text-sm font-medium text-[#141413]">{row.category}</dt>
-                  <dd className="text-sm font-light leading-relaxed text-[#525049]">{row.items}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </section>
 
@@ -354,109 +378,131 @@ export default function App() {
         <section
           id="projects"
           ref={projectsRef}
-          className="mx-auto max-w-[1040px] scroll-mt-24 border-t border-[#e2ddd3] px-6 py-20 sm:px-8"
+          className="mx-auto max-w-[1040px] scroll-mt-24 px-6 py-20 sm:px-8"
         >
-          <TextReveal
-            as="h2"
-            text="Projects"
-            className="mb-12 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
-          />
+          <SectionRule />
+          <div className="pt-16">
+            <TextReveal
+              as="h2"
+              text="Projects"
+              className="mb-12 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
+            />
 
-          <div className="flex flex-col gap-16">
-            {/* ShipSafe */}
-            <article className="grid grid-cols-1 items-start gap-8 border-b border-[#e2ddd3] pb-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-              <motion.div style={{ y: shipSafeMediaY }}>
-                <ShipSafeShowcase items={SHIPSAFE_GALLERY} />
-              </motion.div>
+            <div className="flex flex-col gap-16">
+              {/* ShipSafe */}
+              <article className="grid grid-cols-1 items-start gap-8 border-b border-[#e2ddd3] pb-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+                <motion.div style={{ y: shipSafeMediaY }}>
+                  <ShipSafeInteractiveDemo />
+                </motion.div>
 
-              <div className="flex flex-col gap-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-2xl font-medium tracking-tight text-[#141413]">
-                    <span translate="no">ShipSafe</span>
-                  </h3>
-                  <span className="font-mono text-xs text-[#166534]">Deployed</span>
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-2xl font-medium tracking-tight text-[#141413]">
+                      <span translate="no">ShipSafe</span>
+                    </h3>
+                    <span className="font-mono text-xs text-[#166534]">Deployed</span>
+                  </div>
+
+                  <p className="text-sm font-medium text-[#525049]">
+                    Passive Security Hygiene Auditor
+                  </p>
+
+                  <p className="text-base font-light leading-relaxed text-[#525049]">
+                    A read-only web security auditor that inspects public HTTP responses for leaked
+                    secrets, exposed source maps, and missing security headers—producing letter
+                    grades and copy-paste remediation prompts.
+                  </p>
+
+                  <p className="font-mono text-xs text-[#6e6b62]">
+                    Next.js · TypeScript · Security Auditing
+                  </p>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-5">
+                    <motion.a
+                      href="https://shipsafe-sooty.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="group inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-2 text-xs font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
+                    >
+                      <span>Live App</span>
+                      <ArrowUpRight
+                        size={14}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </motion.a>
+
+                    <a
+                      href="https://shipsafe-sooty.vercel.app/demo-target"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link group text-xs font-medium text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                    >
+                      <span>Demo Target</span>
+                      <ArrowUpRight
+                        size={13}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+
+                    <a
+                      href="https://github.com/Hemanth7513/ShipSafe"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="editorial-link group text-xs font-medium text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                    >
+                      <span>Source Code</span>
+                      <ArrowUpRight
+                        size={13}
+                        aria-hidden="true"
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </a>
+                  </div>
                 </div>
+              </article>
 
-                <p className="text-sm font-medium text-[#525049]">
-                  Passive Security Hygiene Auditor
-                </p>
+              {/* SteelBOX */}
+              <article className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+                <motion.div style={{ y: steelBoxMediaY }} className="flex flex-col gap-2">
+                  <div className="transition-transform duration-300 hover:-translate-y-0.5">
+                    <AsciinemaEmbed src="/casts/steelbox-audit.cast" />
+                  </div>
+                  <p className="text-xs text-[#6e6b62]">
+                    Interactive CLI recording — press play to inspect the SteelBOX scan pipeline.
+                  </p>
+                </motion.div>
 
-                <p className="text-base font-light leading-relaxed text-[#525049]">
-                  A read-only web security auditor that inspects public HTTP responses for leaked
-                  secrets, exposed source maps, and missing security headers—producing letter grades
-                  and copy-paste remediation prompts.
-                </p>
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-2xl font-medium tracking-tight text-[#141413]">
+                      <span translate="no">SteelBOX</span>
+                    </h3>
+                    <span className="font-mono text-xs text-[#9a5b13]">Ongoing</span>
+                  </div>
 
-                <p className="font-mono text-xs text-[#6e6b62]">
-                  Next.js · TypeScript · Security Auditing
-                </p>
+                  <p className="text-sm font-medium text-[#525049]">
+                    Container Vulnerability Analysis Framework
+                  </p>
 
-                <div className="mt-2 flex flex-wrap items-center gap-4">
-                  <a
-                    href="https://shipsafe-sooty.vercel.app/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1.5 rounded-full bg-[#141413] px-4 py-2 text-xs font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 active:scale-95"
-                  >
-                    <span>Live App</span>
-                    <ArrowUpRight
-                      size={14}
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </a>
+                  <p className="text-base font-light leading-relaxed text-[#525049]">
+                    A modular CLI framework that captures runtime Docker filesystem snapshots,
+                    extracts{' '}
+                    <code className="rounded bg-[#eae5da] px-1.5 py-0.5 font-mono text-[13px] text-[#141413]">
+                      docker inspect
+                    </code>{' '}
+                    context, and correlates findings into risk-ranked JSON and HTML reports.
+                  </p>
 
-                  <a
-                    href="https://github.com/Hemanth7513/ShipSafe"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-1 border-b border-[#c9c2b4] pb-0.5 text-xs font-medium text-[#141413] transition-colors hover:border-[#166534] hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-                  >
-                    <span>Source Code</span>
-                    <ArrowUpRight
-                      size={13}
-                      aria-hidden="true"
-                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </a>
+                  <p className="font-mono text-xs text-[#6e6b62]">Python · Docker API · SQLite</p>
+
+                  <p className="text-xs text-[#6e6b62]">CLI prototype — repository private.</p>
                 </div>
-              </div>
-            </article>
-
-            {/* SteelBOX */}
-            <article className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-              <motion.div style={{ y: steelBoxMediaY }} className="flex flex-col gap-2">
-                <AsciinemaEmbed src="/casts/steelbox-audit.cast" />
-                <p className="text-xs text-[#6e6b62]">
-                  Interactive CLI recording — press play to inspect the SteelBOX scan pipeline.
-                </p>
-              </motion.div>
-
-              <div className="flex flex-col gap-4">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="text-2xl font-medium tracking-tight text-[#141413]">
-                    <span translate="no">SteelBOX</span>
-                  </h3>
-                  <span className="font-mono text-xs text-[#9a5b13]">Ongoing</span>
-                </div>
-
-                <p className="text-sm font-medium text-[#525049]">
-                  Container Vulnerability Analysis Framework
-                </p>
-
-                <p className="text-base font-light leading-relaxed text-[#525049]">
-                  A modular CLI framework that captures runtime Docker filesystem snapshots, extracts{' '}
-                  <code className="rounded bg-[#eae5da] px-1.5 py-0.5 font-mono text-[13px] text-[#141413]">
-                    docker inspect
-                  </code>{' '}
-                  context, and correlates findings into risk-ranked JSON and HTML reports.
-                </p>
-
-                <p className="font-mono text-xs text-[#6e6b62]">Python · Docker API · SQLite</p>
-
-                <p className="text-xs text-[#6e6b62]">CLI prototype — repository private.</p>
-              </div>
-            </article>
+              </article>
+            </div>
           </div>
         </section>
 
@@ -465,36 +511,45 @@ export default function App() {
            ================================================================ */}
         <section
           id="journey"
-          className="mx-auto max-w-[1040px] scroll-mt-24 border-t border-[#e2ddd3] px-6 py-20 sm:px-8"
+          className="mx-auto max-w-[1040px] scroll-mt-24 px-6 py-20 sm:px-8"
         >
-          <TextReveal
-            as="h2"
-            text="Education"
-            className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
-          />
+          <SectionRule />
+          <div className="pt-16">
+            <TextReveal
+              as="h2"
+              text="Education"
+              className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
+            />
 
-          <div className="divide-y divide-[#e2ddd3] border-t border-b border-[#e2ddd3]">
-            {EDUCATION.map((item) => (
-              <div
-                key={item.num}
-                className="group grid grid-cols-1 items-baseline gap-2 py-6 md:grid-cols-[48px_1.4fr_2fr_120px] md:gap-4"
-              >
-                <span className="font-mono text-xs text-[#6e6b62] tabular-nums transition-colors group-hover:text-[#166534]">
-                  {item.num}
-                </span>
+            <div className="divide-y divide-[#e2ddd3] border-t border-b border-[#e2ddd3]">
+              {EDUCATION.map((item, idx) => (
+                <motion.div
+                  key={item.num}
+                  initial={{ y: 8 }}
+                  whileInView={{ y: 0 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{ duration: 0.45, delay: idx * 0.05, ease: EASE }}
+                  className="group grid grid-cols-1 items-baseline gap-2 px-2 py-6 transition-[background-color,transform] duration-200 hover:translate-x-1 hover:bg-[#fcfbf8]/70 md:grid-cols-[48px_1.4fr_2fr_120px] md:gap-4"
+                >
+                  <span className="font-mono text-xs text-[#6e6b62] tabular-nums transition-colors group-hover:text-[#166534]">
+                    {item.num}
+                  </span>
 
-                <div>
-                  <div className="text-base font-medium text-[#141413]">{item.degree}</div>
-                  <div className="text-sm text-[#525049]">{item.institution}</div>
-                </div>
+                  <div>
+                    <div className="text-base font-medium text-[#141413]">{item.degree}</div>
+                    <div className="text-sm text-[#525049]">{item.institution}</div>
+                  </div>
 
-                <p className="text-sm font-light leading-relaxed text-[#525049]">{item.summary}</p>
+                  <p className="text-sm font-light leading-relaxed text-[#525049]">
+                    {item.summary}
+                  </p>
 
-                <span className="font-mono text-xs text-[#525049] tabular-nums md:text-right">
-                  {item.years}
-                </span>
-              </div>
-            ))}
+                  <span className="font-mono text-xs text-[#525049] tabular-nums md:text-right">
+                    {item.years}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -503,158 +558,164 @@ export default function App() {
            ================================================================ */}
         <section
           id="contact"
-          className="mx-auto max-w-[1040px] scroll-mt-24 border-t border-[#e2ddd3] px-6 py-20 sm:px-8"
+          className="mx-auto max-w-[1040px] scroll-mt-24 px-6 py-20 sm:px-8"
         >
-          <TextReveal
-            as="h2"
-            text="Contact"
-            className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
-          />
+          <SectionRule />
+          <div className="pt-16">
+            <TextReveal
+              as="h2"
+              text="Contact"
+              className="mb-10 text-3xl font-medium tracking-[-0.03em] text-[#141413] sm:text-4xl"
+            />
 
-          <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1.3fr]">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-3 border-b border-[#e2ddd3] pb-4">
+            <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1.3fr]">
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-3 border-b border-[#e2ddd3] pb-4">
+                  <a
+                    href="mailto:hemaxtth@gmail.com"
+                    className="text-lg font-normal text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                  >
+                    hemaxtth@gmail.com
+                  </a>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={handleCopyEmail}
+                    aria-live="polite"
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] ${
+                      copiedEmail
+                        ? 'border-[#166534]/40 bg-[#e7f0ea] text-[#14532d]'
+                        : 'border-[#d4cec2] bg-[#fcfbf8] text-[#525049] hover:border-[#141413] hover:text-[#141413]'
+                    }`}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={copiedEmail ? 'check' : 'copy'}
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        exit={{ scale: 0.8, opacity: 0 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex"
+                      >
+                        {copiedEmail ? (
+                          <Check size={12} aria-hidden="true" />
+                        ) : (
+                          <Copy size={12} aria-hidden="true" />
+                        )}
+                      </motion.span>
+                    </AnimatePresence>
+                    <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                  </motion.button>
+                </div>
+
                 <a
-                  href="mailto:hemaxtth@gmail.com"
-                  className="text-lg font-normal text-[#141413] transition-colors hover:text-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                  href="https://www.linkedin.com/in/hemanth-k-57a977343/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link group w-fit py-1 text-base text-[#525049] transition-colors hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
                 >
-                  hemaxtth@gmail.com
+                  <span>LinkedIn</span>
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-live="polite"
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] active:scale-95 ${
-                    copiedEmail
-                      ? 'border-[#166534]/40 bg-[#e7f0ea] text-[#14532d]'
-                      : 'border-[#d4cec2] bg-[#fcfbf8] text-[#525049] hover:border-[#141413] hover:text-[#141413]'
-                  }`}
+
+                <a
+                  href="https://github.com/Hemanth7513"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link group w-fit py-1 text-base text-[#525049] transition-colors hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
                 >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={copiedEmail ? 'check' : 'copy'}
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.8, opacity: 0 }}
-                      transition={{ duration: 0.14 }}
-                      className="inline-flex"
-                    >
-                      {copiedEmail ? (
-                        <Check size={12} aria-hidden="true" />
-                      ) : (
-                        <Copy size={12} aria-hidden="true" />
-                      )}
-                    </motion.span>
-                  </AnimatePresence>
-                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                </button>
+                  <span>GitHub</span>
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
               </div>
 
-              <a
-                href="https://www.linkedin.com/in/hemanth-k-57a977343/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex w-fit items-center gap-1.5 py-1 text-base text-[#525049] transition-colors hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-              >
-                <span>LinkedIn</span>
-                <ArrowUpRight
-                  size={16}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-
-              <a
-                href="https://github.com/Hemanth7513"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex w-fit items-center gap-1.5 py-1 text-base text-[#525049] transition-colors hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight
-                  size={16}
-                  aria-hidden="true"
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-            </div>
-
-            <div>
-              {formStatus === 'sent' ? (
-                <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
-                  <p className="text-base font-medium leading-relaxed text-[#14532d]">
-                    Opened an email draft to{' '}
-                    <span className="underline">hemaxtth@gmail.com</span>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setFormStatus('idle')}
-                    className="cursor-pointer rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form className="flex flex-col gap-6" onSubmit={handleContactSubmit}>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="c-name" className="text-xs font-medium text-[#525049]">
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      id="c-name"
-                      name="name"
-                      autoComplete="name"
-                      required
-                      placeholder="Your name…"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
-                    />
+              <div>
+                {formStatus === 'sent' ? (
+                  <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
+                    <p className="text-base font-medium leading-relaxed text-[#14532d]">
+                      Opened an email draft to{' '}
+                      <span className="underline">hemaxtth@gmail.com</span>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setFormStatus('idle')}
+                      className="cursor-pointer rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                    >
+                      Send Another Message
+                    </button>
                   </div>
+                ) : (
+                  <form className="flex flex-col gap-6" onSubmit={handleContactSubmit}>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="c-name" className="text-xs font-medium text-[#525049]">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        id="c-name"
+                        name="name"
+                        autoComplete="name"
+                        required
+                        placeholder="Your name…"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        className="border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
+                      />
+                    </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="c-email" className="text-xs font-medium text-[#525049]">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      id="c-email"
-                      name="email"
-                      autoComplete="email"
-                      spellCheck={false}
-                      required
-                      placeholder="you@example.com…"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
-                    />
-                  </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="c-email" className="text-xs font-medium text-[#525049]">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        id="c-email"
+                        name="email"
+                        autoComplete="email"
+                        spellCheck={false}
+                        required
+                        placeholder="you@example.com…"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        className="border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
+                      />
+                    </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="c-msg" className="text-xs font-medium text-[#525049]">
-                      Message
-                    </label>
-                    <textarea
-                      id="c-msg"
-                      name="message"
-                      rows="4"
-                      required
-                      placeholder="Project, internship, or question…"
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      className="resize-y border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
-                    />
-                  </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="c-msg" className="text-xs font-medium text-[#525049]">
+                        Message
+                      </label>
+                      <textarea
+                        id="c-msg"
+                        name="message"
+                        rows="4"
+                        required
+                        placeholder="Project, internship, or question…"
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        className="resize-y border-b border-[#d4cec2] bg-transparent py-2 text-base text-[#141413] transition-colors placeholder:text-[#7c786e] focus-visible:border-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/20"
+                      />
+                    </div>
 
-                  <button
-                    type="submit"
-                    className="w-fit cursor-pointer rounded-full bg-[#141413] px-7 py-3 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 active:scale-[0.98]"
-                  >
-                    Send Message
-                  </button>
-                </form>
-              )}
+                    <motion.button
+                      type="submit"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="w-fit cursor-pointer rounded-full bg-[#141413] px-7 py-3 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
+                    >
+                      Send Message
+                    </motion.button>
+                  </form>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -663,7 +724,7 @@ export default function App() {
       {/* ================================================================
          FOOTER
          ================================================================ */}
-      <footer className="border-t border-[#2a2b27] bg-[#141413] px-6 py-10 text-[#f4f1ea] sm:px-8">
+      <footer className="relative z-[1] border-t border-[#2a2b27] bg-[#141413] px-6 py-10 text-[#f4f1ea] sm:px-8">
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-6 text-xs text-[#f4f1ea]/65">
           <span>&copy; {new Date().getFullYear()} K Hemanth Sai Venkat</span>
 
@@ -690,14 +751,16 @@ export default function App() {
             >
               LinkedIn
             </a>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => scrollToSection('hero')}
               className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#f4f1ea]/15 px-3 py-1 text-[#f4f1ea]/85 transition-colors hover:border-[#f4f1ea]/40 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
             >
               <span>Back to Top</span>
               <ArrowUp size={12} aria-hidden="true" />
-            </button>
+            </motion.button>
           </div>
         </div>
       </footer>
