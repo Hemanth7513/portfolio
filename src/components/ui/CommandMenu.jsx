@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Command } from 'cmdk';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Copy, Hash, Mail, ShieldAlert } from 'lucide-react';
 
 /**
- * cmdk-powered Command Palette (Cmd+K / Ctrl+K) for quick navigation and actions.
+ * cmdk-powered Command Palette (Cmd+K / Ctrl+K) with focus restoration.
  */
 export default function CommandMenu({
   open,
@@ -13,18 +13,27 @@ export default function CommandMenu({
   onNavigate,
   onCopyEmail,
 }) {
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
-    const down = (e) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        onOpenChange((prev) => !prev);
-      } else if (e.key === 'Escape') {
+    if (open) {
+      previousFocusRef.current = document.activeElement;
+    } else if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
         onOpenChange(false);
       }
     };
-    window.addEventListener('keydown', down);
-    return () => window.removeEventListener('keydown', down);
-  }, [onOpenChange]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onOpenChange]);
 
   const runAction = (fn) => {
     onOpenChange(false);

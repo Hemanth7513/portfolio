@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
 const EASE = [0.16, 1, 0.3, 1];
 
 /**
- * Scroll-aware floating navigation bar with active sliding pill and mobile drawer.
+ * Scroll-aware floating navigation bar with active sliding pill and accessible mobile drawer.
  */
 export default function FloatingDock({
   navItems,
@@ -17,6 +17,8 @@ export default function FloatingDock({
 }) {
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
+  const toggleBtnRef = useRef(null);
+  const firstMobileLinkRef = useRef(null);
   const activeLabel = navItems.find((n) => n.id === activeSection)?.label || 'Home';
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
@@ -28,11 +30,20 @@ export default function FloatingDock({
 
   useEffect(() => {
     if (!menuOpen) return undefined;
+    const focusTimer = setTimeout(() => {
+      firstMobileLinkRef.current?.focus();
+    }, 60);
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        toggleBtnRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen, setMenuOpen]);
 
   return (
@@ -99,6 +110,7 @@ export default function FloatingDock({
             <div className="flex shrink-0 items-center gap-2 md:hidden">
               <span className="text-xs text-[#f4f1ea]/65">{activeLabel}</span>
               <button
+                ref={toggleBtnRef}
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
@@ -126,11 +138,12 @@ export default function FloatingDock({
                 transition={{ duration: 0.2, ease: EASE }}
                 className="mt-3 flex flex-col gap-1 border-t border-[#f4f1ea]/12 pt-3 md:hidden"
               >
-                {navItems.map((item) => {
+                {navItems.map((item, idx) => {
                   const isActive = activeSection === item.id;
                   return (
                     <a
                       key={item.id}
+                      ref={idx === 0 ? firstMobileLinkRef : undefined}
                       href={`#${item.id}`}
                       onClick={(e) => {
                         e.preventDefault();

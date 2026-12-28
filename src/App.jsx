@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
 import {
   MotionConfig,
@@ -13,71 +13,23 @@ import {
 import { ArrowUpRight, ArrowDown, ArrowUp, Copy, Check } from 'lucide-react';
 
 import FloatingDock from './components/ui/FloatingDock';
-import CommandMenu from './components/ui/CommandMenu';
 import TextReveal from './components/ui/TextReveal';
 import SectionRule from './components/ui/SectionRule';
 import ShipSafeInteractiveDemo from './components/ui/ShipSafeInteractiveDemo';
 import AsciinemaEmbed from './components/ui/AsciinemaEmbed';
+import { NAV_ITEMS, SKILLS, EDUCATION } from './data/portfolio';
 
+const CommandMenu = lazy(() => import('./components/ui/CommandMenu'));
 const EASE = [0.16, 1, 0.3, 1];
-
-const NAV_ITEMS = [
-  { id: 'hero', index: '00', label: 'Home' },
-  { id: 'about', index: '01', label: 'About' },
-  { id: 'projects', index: '02', label: 'Projects' },
-  { id: 'journey', index: '03', label: 'Education' },
-  { id: 'contact', index: '04', label: 'Contact' },
-];
-
-const SKILLS = [
-  {
-    category: 'Cybersecurity',
-    items: 'Network Protocols · Maltego · Wireshark · Security Auditing',
-  },
-  {
-    category: 'Languages',
-    items: 'Python · C · TypeScript · JavaScript',
-  },
-  {
-    category: 'Web',
-    items: 'React · Next.js · Node.js · Express · REST APIs',
-  },
-  {
-    category: 'Tools',
-    items: 'Git · Docker · Linux',
-  },
-];
-
-const EDUCATION = [
-  {
-    num: '01',
-    degree: 'B.Tech in Computer Science & Engineering',
-    institution: 'Specialization in Cybersecurity · Final Year',
-    summary:
-      'Pursuing Computer Science and Engineering with Cybersecurity as my specialization, focusing on application security, container analysis, and full-stack development.',
-    years: '2023 – Present',
-  },
-  {
-    num: '02',
-    degree: 'Class XII (CBSE)',
-    institution: 'Viva The School, Namburu',
-    summary: 'Mathematics, Physics, Chemistry, and Computer Science.',
-    years: '2021 – 2023',
-  },
-  {
-    num: '03',
-    degree: 'Class X (CBSE)',
-    institution: 'Nalanda Vidya Niketan',
-    summary: 'Secondary education with distinction.',
-    years: '2019 – 2021',
-  },
-];
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [commandEverOpened, setCommandEverOpened] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedDraft, setCopiedDraft] = useState(false);
+  const [lastDraftText, setLastDraftText] = useState('');
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [formStatus, setFormStatus] = useState('idle');
 
@@ -108,6 +60,19 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
+  }, []);
+
+  // Global Cmd+K / Ctrl+K shortcut to lazy-load & open CommandMenu
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setCommandEverOpened(true);
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const { scrollYProgress } = useScroll();
@@ -193,15 +158,31 @@ export default function App() {
     }
   }, []);
 
+  const handleCopyDraft = async () => {
+    if (!lastDraftText) return;
+    try {
+      await navigator.clipboard.writeText(lastDraftText);
+      setCopiedDraft(true);
+      setTimeout(() => setCopiedDraft(false), 2000);
+    } catch {
+      setCopiedDraft(false);
+    }
+  };
+
   const handleContactSubmit = (e) => {
     e.preventDefault();
+    const draft = `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`;
     const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name}`);
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    );
+    const body = encodeURIComponent(draft);
+    setLastDraftText(draft);
     window.location.href = `mailto:hemaxtth@gmail.com?subject=${subject}&body=${body}`;
     setFormStatus('sent');
     setForm({ name: '', email: '', message: '' });
+  };
+
+  const openCommandPalette = () => {
+    setCommandEverOpened(true);
+    setCommandOpen(true);
   };
 
   return (
@@ -230,13 +211,17 @@ export default function App() {
         onNavigate={scrollToSection}
       />
 
-      <CommandMenu
-        open={commandOpen}
-        onOpenChange={setCommandOpen}
-        navItems={NAV_ITEMS}
-        onNavigate={scrollToSection}
-        onCopyEmail={handleCopyEmail}
-      />
+      {commandEverOpened && (
+        <Suspense fallback={null}>
+          <CommandMenu
+            open={commandOpen}
+            onOpenChange={setCommandOpen}
+            navItems={NAV_ITEMS}
+            onNavigate={scrollToSection}
+            onCopyEmail={handleCopyEmail}
+          />
+        </Suspense>
+      )}
 
       <main id="main-content" className="relative z-[1]">
         {/* ================================================================
@@ -628,15 +613,34 @@ export default function App() {
                   <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
                     <p className="text-base font-medium leading-relaxed text-[#14532d]">
                       Opened an email draft to{' '}
-                      <span className="underline">hemaxtth@gmail.com</span>.
+                      <span className="underline">hemaxtth@gmail.com</span>. If your browser has no
+                      mail app configured, copy the message below.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setFormStatus('idle')}
-                      className="cursor-pointer rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
-                    >
-                      Send Another Message
-                    </button>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleCopyDraft}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#141413] px-5 py-2.5 text-sm font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                      >
+                        {copiedDraft ? (
+                          <Check size={14} aria-hidden="true" />
+                        ) : (
+                          <Copy size={14} aria-hidden="true" />
+                        )}
+                        <span>{copiedDraft ? 'Message Copied' : 'Copy Message'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCopiedDraft(false);
+                          setFormStatus('idle');
+                        }}
+                        className="cursor-pointer rounded-full border border-[#d4cec2] bg-[#fcfbf8] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+                      >
+                        Send Another Message
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <form className="flex flex-col gap-6" onSubmit={handleContactSubmit}>
@@ -714,7 +718,7 @@ export default function App() {
         <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-6 text-xs text-[#f4f1ea]/65">
           <span>&copy; {new Date().getFullYear()} K Hemanth Sai Venkat</span>
 
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-5">
             <a
               href="mailto:hemaxtth@gmail.com"
               className="transition-colors hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/50"
@@ -737,6 +741,14 @@ export default function App() {
             >
               LinkedIn
             </a>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Open Command Menu (Ctrl+K)"
+              className="hidden cursor-pointer items-center gap-1 rounded-full border border-[#f4f1ea]/15 px-2.5 py-1 font-mono text-[11px] text-[#f4f1ea]/75 transition-colors hover:border-[#f4f1ea]/40 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60 sm:inline-flex"
+            >
+              <span>⌘&nbsp;K</span>
+            </button>
             <motion.button
               type="button"
               whileHover={{ y: -1 }}
