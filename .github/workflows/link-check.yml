@@ -1,0 +1,22 @@
+name: Link Check (Lychee)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check links with Lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress --accept 200..299,405 --exclude 'linkedin\.com' --exclude-path dist --exclude-path node_modules './index.html' './README.md' './src/**/*.jsx'
+          fail: true

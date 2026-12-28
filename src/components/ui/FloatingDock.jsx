@@ -6,7 +6,7 @@ import { cn } from '../../lib/utils';
 const EASE = [0.16, 1, 0.3, 1];
 
 /**
- * ForgeUI / Uilora-style floating glassmorphic navigation dock with Cmd+K trigger.
+ * Floating glassmorphic navigation dock with Cmd+K command palette trigger.
  */
 export default function FloatingDock({
   navItems,
@@ -36,7 +36,9 @@ export default function FloatingDock({
           aria-label="Primary Navigation"
           className={cn(
             'pointer-events-auto flex flex-col overflow-hidden border border-white/10 bg-[#0e0e10]/90 text-white shadow-[0_18px_45px_-14px_rgba(0,0,0,0.35)] backdrop-blur-xl transition-[border-radius,width,padding] duration-300',
-            menuOpen ? 'w-[min(92vw,26rem)] rounded-2xl px-4 py-3.5' : 'w-[min(92vw,25.5rem)] rounded-full px-3 py-1.5 pl-4'
+            menuOpen
+              ? 'w-[min(92vw,26rem)] rounded-2xl px-4 py-3.5'
+              : 'w-[min(92vw,25.5rem)] rounded-full px-3 py-1.5 pl-4'
           )}
         >
           <div className="flex w-full items-center justify-between gap-2">
@@ -46,24 +48,28 @@ export default function FloatingDock({
                 e.preventDefault();
                 onNavigate('hero');
               }}
-              className="flex items-center gap-2 text-sm font-semibold tracking-tight text-white"
+              className="flex items-center gap-2 rounded-full text-sm font-semibold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
-              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(16,185,129,0.22)]" />
-              <span>[hemanth]</span>
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(16,185,129,0.22)]"
+              />
+              <span translate="no">[hemanth]</span>
             </a>
 
             <div className="flex items-center gap-1.5">
-              <span className="hidden rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[11px] text-white/70 sm:inline-block">
+              <span className="hidden rounded-full bg-white/[0.08] px-2.5 py-0.5 text-[11px] text-white/75 sm:inline-block">
                 {activeLabel}
               </span>
 
               <button
                 type="button"
                 onClick={onOpenCommand}
+                aria-label="Open Command Menu (Ctrl+K)"
                 title="Command Menu (Ctrl+K)"
-                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.07] px-2 py-1 font-mono text-[10px] text-white/80 transition hover:bg-white/[0.15] hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.07] px-2 py-1 font-mono text-[10px] text-white/80 transition-[background-color,color] hover:bg-white/[0.15] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
-                <CommandIcon size={11} />
+                <CommandIcon size={11} aria-hidden="true" />
                 <span>K</span>
               </button>
 
@@ -72,7 +78,7 @@ export default function FloatingDock({
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-controls="nav-dock-links"
-                className="cursor-pointer rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-white transition hover:bg-white/20 active:scale-95"
+                className="cursor-pointer rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-medium text-white transition-[background-color,transform] hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-95"
               >
                 {menuOpen ? 'Close' : 'Menu'}
               </button>
@@ -100,19 +106,22 @@ export default function FloatingDock({
                         onNavigate(item.id);
                       }}
                       className={cn(
-                        'flex items-center justify-between rounded-xl px-2.5 py-2 text-sm transition-colors',
+                        'flex items-center justify-between rounded-xl px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
                         isActive
                           ? 'bg-white/10 text-white'
-                          : 'text-white/65 hover:bg-white/[0.06] hover:text-white'
+                          : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                       )}
                     >
                       <span className="flex items-center gap-3">
-                        <span className="font-mono text-[11px] text-white/40">{item.index}</span>
+                        <span className="font-mono text-[11px] text-white/45 tabular-nums">
+                          {item.index}
+                        </span>
                         <span>{item.label}</span>
                       </span>
                       {isActive && (
                         <motion.span
                           layoutId="nav-active-dot"
+                          aria-hidden="true"
                           className="h-1.5 w-1.5 rounded-full bg-emerald-400"
                         />
                       )}

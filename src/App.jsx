@@ -117,37 +117,53 @@ const PROJECTS = [
           ],
         },
       ],
+      gallery: [
+        {
+          src: '/gallery/shipsafe-home.png',
+          width: 1280,
+          height: 800,
+          alt: 'ShipSafe desktop auditor interface',
+        },
+        {
+          src: '/gallery/shipsafe-mobile.png',
+          width: 390,
+          height: 844,
+          alt: 'ShipSafe mobile responsive view',
+        },
+        {
+          src: '/gallery/shipsafe-banner.svg',
+          width: 1200,
+          height: 360,
+          alt: 'ShipSafe architecture banner',
+        },
+      ],
     },
   },
   {
     id: 'steelbox',
-    title: 'Steelbox',
-    subtitle: 'Container Security Scanner',
+    title: 'SteelBOX',
+    subtitle: 'Container-First Vulnerability Analysis Framework',
     status: 'Ongoing',
     isLive: false,
     description:
-      'A command-line security auditing script that parses running Docker container lifecycles to detect misconfigurations and generate remediation advice.',
-    tech: ['Python', 'Docker API', 'Shell Scripting'],
+      'A modular CLI framework that captures runtime Docker filesystem snapshots, extracts docker inspect context, and correlates findings into risk-ranked JSON & HTML reports.',
+    tech: ['Python', 'Docker API', 'SQLite'],
     preview: {
-      domain: 'steelbox audit --container api',
+      domain: 'steelbox audit --target api-gateway',
       badge: 'CLI · RESEARCH',
       icon: ShieldCheck,
-      checks: ['CIS Checks', 'Privilege Audit', 'Layer Scan', 'Remediation'],
+      checks: ['docker export', 'docker inspect', 'Correlation Engine', 'JSON / HTML'],
       tabs: [
         {
-          label: 'Runtime',
-          lines: [
-            { label: 'Docker Socket & Daemon Inspection', status: 'OK', ok: true },
-            { label: 'Root User / Privileged Flag Check', status: 'WARN', ok: false },
-            { label: 'Exposed Ports & Mount Surfaces', status: 'SCANNED', ok: true },
-          ],
+          label: 'Terminal Cast',
+          castSrc: '/casts/steelbox-audit.cast',
         },
         {
-          label: 'Report',
+          label: 'Pipeline',
           lines: [
-            { label: 'JSON-Schema Policy Validation', status: 'VALID', ok: true },
-            { label: 'Container Image Layer Hygiene', status: 'CHECKED', ok: true },
-            { label: 'Automated Hardening Guidance', status: 'OUTPUT', ok: true },
+            { label: 'Orchestrator & Snapshot Collector', status: 'TAR', ok: true },
+            { label: 'Static Scanner + Runtime Context', status: 'CORRELATE', ok: true },
+            { label: 'SQLite Scan History & HTML Report', status: 'LOCAL', ok: true },
           ],
         },
       ],
@@ -220,7 +236,6 @@ export default function App() {
     };
   }, []);
 
-  // Top scroll progress bar
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -228,7 +243,6 @@ export default function App() {
     restDelta: 0.001,
   });
 
-  // Hero scroll parallax
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -239,7 +253,6 @@ export default function App() {
   const marqueeLeft = useTransform(heroScroll, [0, 1], ['0%', '-8%']);
   const marqueeRight = useTransform(heroScroll, [0, 1], ['-4%', '6%']);
 
-  // Footer scroll reveal
   const { scrollYProgress: footerScroll } = useScroll({
     target: footerRef,
     offset: ['start end', 'end end'],
@@ -247,7 +260,6 @@ export default function App() {
   const footerWordmarkY = useTransform(footerScroll, [0, 1], [44, 0]);
   const footerWordmarkOpacity = useTransform(footerScroll, [0, 1], [0.25, 1]);
 
-  // Pointer 3D tilt for hero interactive console card
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const cardRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [4, -4]), {
@@ -271,7 +283,6 @@ export default function App() {
     pointerY.set(0);
   };
 
-  // Active section tracking
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
     if (!sections.length) return undefined;
@@ -326,9 +337,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1300] focus:rounded-full focus:bg-[#0e0e10] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+      >
+        Skip to Main Content
+      </a>
+
       <div className="page-backdrop-grid" aria-hidden="true" />
 
-      {/* Hardware-accelerated scroll progress bar */}
       <div
         className="pointer-events-none fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-black/[0.06]"
         aria-hidden="true"
@@ -339,7 +356,6 @@ export default function App() {
         />
       </div>
 
-      {/* Floating Glassmorphic Dock + Command Menu */}
       <FloatingDock
         navItems={NAV_ITEMS}
         activeSection={activeSection}
@@ -360,7 +376,7 @@ export default function App() {
         onCopyEmail={handleCopyEmail}
       />
 
-      <main className="relative z-[1]">
+      <main id="main-content" className="relative z-[1]">
         {/* ================================================================
            HERO SECTION
            ================================================================ */}
@@ -371,7 +387,6 @@ export default function App() {
           onMouseLeave={handleHeroPointerLeave}
           className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16"
         >
-          {/* Seamless Dual-Track Infinite Background Marquee */}
           <div
             className="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-[1.5vh] overflow-hidden"
             aria-hidden="true"
@@ -391,7 +406,6 @@ export default function App() {
           </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-col items-start gap-10 lg:flex-row lg:items-center lg:justify-between">
-            {/* Left Editorial Typography & CTAs */}
             <motion.div
               style={{ y: heroCopyY }}
               className="flex max-w-xl flex-col items-start gap-5 text-left"
@@ -407,9 +421,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
-                  className="hidden cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 transition hover:bg-zinc-200 sm:inline-flex"
+                  aria-label="Open Command Menu (Ctrl+K)"
+                  className="hidden cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40 sm:inline-flex"
                 >
-                  <CommandIcon size={10} />K
+                  <CommandIcon size={10} aria-hidden="true" />K
                 </button>
               </motion.div>
 
@@ -444,10 +459,10 @@ export default function App() {
                       e.preventDefault();
                       scrollToSection('projects');
                     }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0e0e10] px-6 py-3 text-sm font-medium text-white shadow-[0_12px_26px_-10px_rgba(14,14,16,0.5)] transition hover:bg-zinc-800"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#0e0e10] px-6 py-3 text-sm font-medium text-white shadow-[0_12px_26px_-10px_rgba(14,14,16,0.5)] transition-[background-color,transform] hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
                   >
                     <span>Explore Projects</span>
-                    <ArrowUpRight size={16} />
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </a>
                 </MagneticButton>
 
@@ -458,7 +473,7 @@ export default function App() {
                       e.preventDefault();
                       scrollToSection('contact');
                     }}
-                    className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/85 px-6 py-3 text-sm font-medium text-[#0e0e10] backdrop-blur-md transition hover:border-[#0e0e10] hover:bg-white"
+                    className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/85 px-6 py-3 text-sm font-medium text-[#0e0e10] backdrop-blur-md transition-[background-color,border-color] hover:border-[#0e0e10] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
                   >
                     <span>Get in Touch</span>
                   </a>
@@ -466,7 +481,7 @@ export default function App() {
               </motion.div>
             </motion.div>
 
-            {/* Right Interactive Security Dossier Card */}
+            {/* Interactive Security Dossier Card */}
             <motion.div
               style={{ y: heroCardY, scale: heroCardScale, perspective: 1100 }}
               initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -489,8 +504,8 @@ export default function App() {
 
                 <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
                   <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    <span>hemanth@sec-lab</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    <span translate="no">hemanth@sec-lab</span>
                   </div>
                   <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
                     CSE · 2027
@@ -508,15 +523,24 @@ export default function App() {
                       href="https://shipsafe-sooty.vercel.app/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                      className="inline-flex items-center gap-1 rounded text-emerald-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60"
                     >
-                      <span>ShipSafe</span>
-                      <ArrowUpRight size={13} />
+                      <span translate="no">ShipSafe</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
                     </a>
                   </div>
                   <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
                     <span className="text-zinc-400">Research</span>
-                    <span className="text-amber-300">Steelbox Container CLI</span>
+                    <a
+                      href="#projects"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection('projects');
+                      }}
+                      className="rounded text-amber-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
+                    >
+                      <span translate="no">SteelBOX</span> Container CLI
+                    </a>
                   </div>
                 </div>
 
@@ -540,26 +564,23 @@ export default function App() {
               e.preventDefault();
               scrollToSection('about');
             }}
-            className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 font-mono text-[11px] font-medium tracking-wider text-zinc-500 uppercase hover:text-[#0e0e10]"
+            className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-zinc-500 uppercase hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
             animate={{ y: [0, 5, 0] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
           >
             <span>Scroll</span>
-            <ArrowDown size={13} />
+            <ArrowDown size={13} aria-hidden="true" />
           </motion.a>
         </section>
 
         {/* ================================================================
-           01 / ABOUT SECTION
+           ABOUT SECTION
            ================================================================ */}
         <section
           id="about"
-          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
         >
-          <div className="mb-14 flex flex-col gap-3">
-            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
-              01 / About Me
-            </span>
+          <div className="mb-12">
             <TextReveal
               as="h2"
               text="Studying Cybersecurity, Building Products."
@@ -575,31 +596,16 @@ export default function App() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.65, ease: EASE }}
             >
-              <p className="text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
+              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
                 I&apos;m <strong className="font-medium text-[#0e0e10]">K Hemanth Sai Venkat</strong>,
                 a final-year B.Tech Computer Science student specializing in{' '}
-                <strong className="font-medium text-[#0e0e10]">Cybersecurity</strong>.
+                <strong className="font-medium text-[#0e0e10]">Cybersecurity</strong> (8+ CGPA).
               </p>
-              <p className="text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
+              <p className="max-w-[65ch] text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
                 With a security-first mindset, I build passive web security auditors, inspect
-                container environments, and engineer full-stack applications with clear architecture
-                and defensive defaults.
+                container runtime snapshots, and engineer full-stack React, Next.js, and Node.js
+                applications with defensive defaults.
               </p>
-
-              <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {[
-                  { value: '8+ CGPA', label: 'B.Tech CSE (Cybersecurity)' },
-                  { value: 'AppSec', label: 'HTTP, Headers & Containers' },
-                  { value: 'Full-Stack', label: 'React, Next.js & Node' },
-                ].map((metric) => (
-                  <SpotlightCard key={metric.value} className="p-4">
-                    <div className="text-lg font-semibold tracking-tight text-[#0e0e10]">
-                      {metric.value}
-                    </div>
-                    <div className="mt-0.5 text-xs text-zinc-500">{metric.label}</div>
-                  </SpotlightCard>
-                ))}
-              </div>
             </motion.div>
 
             <div className="grid grid-cols-1 gap-3.5">
@@ -615,7 +621,10 @@ export default function App() {
                   >
                     <SpotlightCard className="p-5 transition-transform duration-300 hover:-translate-y-0.5">
                       <div className="mb-3.5 flex items-center gap-2.5 text-sm font-medium text-[#0e0e10]">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f5f4f0]">
+                        <span
+                          aria-hidden="true"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f5f4f0]"
+                        >
                           <Icon size={15} strokeWidth={1.9} />
                         </span>
                         <span>{group.title}</span>
@@ -639,19 +648,16 @@ export default function App() {
         </section>
 
         {/* ================================================================
-           02 / PROJECTS SECTION
+           PROJECTS SECTION
            ================================================================ */}
         <section
           id="projects"
-          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
         >
-          <div className="mb-14 flex flex-col gap-3">
-            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
-              02 / Selected Works
-            </span>
+          <div className="mb-12">
             <TextReveal
               as="h2"
-              text="Things I've Built."
+              text="Selected Works."
               className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
             />
           </div>
@@ -671,9 +677,9 @@ export default function App() {
                   <TerminalPreview project={project} />
 
                   <div className="flex items-start justify-between gap-4">
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-2xl font-medium tracking-tight text-[#0e0e10]">
-                        {project.title}
+                        <span translate="no">{project.title}</span>
                       </h3>
                       <span className="text-sm text-zinc-500">{project.subtitle}</span>
                     </div>
@@ -711,7 +717,7 @@ export default function App() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#0e0e10] transition hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#0e0e10] transition-[background-color,border-color,color] hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
                           title="GitHub Code"
                         >
                           <GithubIcon size={14} />
@@ -723,11 +729,11 @@ export default function App() {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0e0e10] px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0e0e10] px-3.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
                           title="Live Demo"
                         >
                           <span>Live Demo</span>
-                          <ArrowUpRight size={14} />
+                          <ArrowUpRight size={14} aria-hidden="true" />
                         </a>
                       ) : (
                         <span className="rounded-full border border-dashed border-black/20 px-3 py-1.5 font-mono text-[11px] text-zinc-500">
@@ -743,19 +749,16 @@ export default function App() {
         </section>
 
         {/* ================================================================
-           03 / JOURNEY SECTION
+           JOURNEY SECTION
            ================================================================ */}
         <section
           id="journey"
-          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
         >
-          <div className="mb-14 flex flex-col gap-3">
-            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
-              03 / My Timeline
-            </span>
+          <div className="mb-12">
             <TextReveal
               as="h2"
-              text="Journey & Credentials."
+              text="Education & Journey."
               className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
             />
           </div>
@@ -768,7 +771,7 @@ export default function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE }}
-                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-black/[0.08] px-3 py-6 transition-all duration-300 hover:translate-x-1 hover:bg-white md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
+                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-black/[0.08] px-3 py-6 transition-[background-color,transform] duration-300 hover:translate-x-1 hover:bg-white md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
               >
                 <div className="font-mono text-xs text-zinc-400 tabular-nums">{item.num}</div>
 
@@ -786,7 +789,7 @@ export default function App() {
                   {item.desc}
                 </p>
 
-                <div className="font-mono text-xs text-zinc-400 tabular-nums md:text-right">
+                <div className="font-mono text-xs text-zinc-500 tabular-nums md:text-right">
                   {item.date}
                 </div>
               </motion.div>
@@ -795,16 +798,13 @@ export default function App() {
         </section>
 
         {/* ================================================================
-           04 / CONTACT SECTION
+           CONTACT SECTION
            ================================================================ */}
         <section
           id="contact"
-          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+          className="mx-auto max-w-[1180px] scroll-mt-24 border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
         >
-          <div className="mb-14 flex flex-col gap-3">
-            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
-              04 / Get In Touch
-            </span>
+          <div className="mb-12">
             <TextReveal
               as="h2"
               text="Let's Build Something Secure."
@@ -823,20 +823,25 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-3 border-b border-black/[0.08] pb-4">
                 <a
                   href="mailto:hemaxtth@gmail.com"
-                  className="text-xl font-normal text-zinc-700 transition hover:text-[#0e0e10]"
+                  className="rounded text-xl font-normal text-zinc-700 transition-colors hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
                 >
                   hemaxtth@gmail.com
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                  aria-live="polite"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40 ${
                     copiedEmail
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
                       : 'border-black/15 bg-white text-zinc-600 hover:border-[#0e0e10] hover:text-[#0e0e10]'
                   }`}
                 >
-                  {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
+                  {copiedEmail ? (
+                    <Check size={12} aria-hidden="true" />
+                  ) : (
+                    <Copy size={12} aria-hidden="true" />
+                  )}
                   <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -845,20 +850,20 @@ export default function App() {
                 href="https://www.linkedin.com/in/hemanth-k-57a977343/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 py-1 text-xl font-normal text-zinc-600 transition hover:translate-x-1 hover:text-[#0e0e10]"
+                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-zinc-600 transition-[color,transform] hover:translate-x-1 hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
               >
                 <span>LinkedIn</span>
-                <ArrowUpRight size={18} />
+                <ArrowUpRight size={18} aria-hidden="true" />
               </a>
 
               <a
                 href="https://github.com/Hemanth7513"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 py-1 text-xl font-normal text-zinc-600 transition hover:translate-x-1 hover:text-[#0e0e10]"
+                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-zinc-600 transition-[color,transform] hover:translate-x-1 hover:text-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
               >
                 <span>GitHub</span>
-                <ArrowUpRight size={18} />
+                <ArrowUpRight size={18} aria-hidden="true" />
               </a>
             </motion.div>
 
@@ -870,7 +875,7 @@ export default function App() {
             >
               <SpotlightCard className="p-7 shadow-[0_10px_30px_-16px_rgba(14,14,16,0.08)] sm:p-8">
                 {formStatus === 'sent' ? (
-                  <div className="flex flex-col items-start gap-4 py-2">
+                  <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
                     <p className="text-base font-medium leading-relaxed text-emerald-700">
                       Your email draft has been opened for{' '}
                       <span className="underline">hemaxtth@gmail.com</span>. Looking forward to
@@ -879,7 +884,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setFormStatus('idle')}
-                      className="cursor-pointer rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-[#0e0e10] transition hover:border-[#0e0e10]"
+                      className="cursor-pointer rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-[#0e0e10] transition-colors hover:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/40"
                     >
                       Send Another Message
                     </button>
@@ -889,54 +894,60 @@ export default function App() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-name"
-                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
                       >
                         Name
                       </label>
                       <input
                         type="text"
                         id="c-name"
+                        name="name"
+                        autoComplete="name"
                         required
-                        placeholder="Arjun Sharma"
+                        placeholder="Arjun Sharma…"
                         value={form.name}
                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className="border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                        className="rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-email"
-                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
                       >
                         Email
                       </label>
                       <input
                         type="email"
                         id="c-email"
+                        name="email"
+                        autoComplete="email"
+                        spellCheck={false}
                         required
-                        placeholder="arjun@example.com"
+                        placeholder="arjun@example.com…"
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
-                        className="border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                        className="rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="c-msg"
-                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                        className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase"
                       >
                         Message
                       </label>
                       <textarea
                         id="c-msg"
+                        name="message"
                         rows="4"
                         required
-                        placeholder="Hello, let's talk about..."
+                        placeholder="Hello, let’s talk about…"
                         value={form.message}
                         onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="resize-y border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                        className="resize-y rounded-sm border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] transition-colors placeholder:text-zinc-500 focus-visible:border-[#0e0e10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10]/20"
                       />
                     </div>
 
@@ -944,10 +955,10 @@ export default function App() {
                       <motion.button
                         type="submit"
                         whileTap={{ scale: 0.98 }}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0e0e10] px-7 py-3 text-sm font-medium text-white transition hover:bg-zinc-800"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0e0e10] px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0e0e10] focus-visible:ring-offset-2"
                       >
                         <span>Send Message</span>
-                        <Send size={14} />
+                        <Send size={14} aria-hidden="true" />
                       </motion.button>
                     </MagneticButton>
                   </form>
@@ -972,7 +983,7 @@ export default function App() {
             </span>
             <a
               href="mailto:hemaxtth@gmail.com"
-              className="text-[clamp(1.6rem,3.6vw,3rem)] font-light lowercase text-white/85 transition hover:text-white"
+              className="rounded text-[clamp(1.6rem,3.6vw,3rem)] font-light lowercase text-white/85 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
               hemaxtth@gmail.com
             </a>
@@ -980,14 +991,14 @@ export default function App() {
 
           <div className="grid grid-cols-2 gap-10">
             <div className="flex flex-col gap-2">
-              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/40 uppercase">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/45 uppercase">
                 Socials
               </span>
               <a
                 href="https://github.com/Hemanth7513"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+                className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 GitHub
               </a>
@@ -995,14 +1006,14 @@ export default function App() {
                 href="https://www.linkedin.com/in/hemanth-k-57a977343/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+                className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
               >
                 LinkedIn
               </a>
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/40 uppercase">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/45 uppercase">
                 Navigation
               </span>
               {NAV_ITEMS.map((item) => (
@@ -1013,7 +1024,7 @@ export default function App() {
                     e.preventDefault();
                     scrollToSection(item.id);
                   }}
-                  className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+                  className="rounded text-sm text-white/75 transition-[color,transform] hover:translate-x-0.5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                 >
                   {item.label}
                 </a>
@@ -1030,16 +1041,16 @@ export default function App() {
           hemanth
         </motion.div>
 
-        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45">
+        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50">
           <span>&copy; {new Date().getFullYear()} K Hemanth Sai Venkat</span>
           <span>Cybersecurity Student Portfolio</span>
           <button
             type="button"
             onClick={() => scrollToSection('hero')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs text-white/85 transition hover:bg-white/15 hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <span>Back to top</span>
-            <ArrowUp size={13} />
+            <ArrowUp size={13} aria-hidden="true" />
           </button>
         </div>
       </footer>

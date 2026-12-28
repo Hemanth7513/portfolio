@@ -12,6 +12,14 @@
 
 html {
   background-color: var(--bg);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(14, 14, 16, 0.1);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 html.lenis,
@@ -36,6 +44,10 @@ body {
   overflow-x: hidden;
 }
 
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
 ::selection {
   background-color: var(--ink);
   color: #ffffff;
@@ -51,6 +63,11 @@ body {
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 18%, #000 30%, transparent 100%);
+}
+
+/* Asciinema Player containment */
+.asciinema-shell .ap-wrapper {
+  border-radius: 0.75rem;
 }
 
 @keyframes marquee-left {
