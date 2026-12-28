@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Lenis from 'lenis';
 import {
   MotionConfig,
+  AnimatePresence,
   motion,
   useScroll,
   useSpring,
@@ -90,7 +91,7 @@ const PROJECTS = [
     status: 'Deployed',
     isLive: true,
     description:
-      'A passive, read-only security auditor for web apps that inspects public HTTP responses for leaked secrets, exposed source maps, and missing security headers with letter grades and AI fix prompts.',
+      'A passive, read-only security auditor for web apps that inspects public HTTP responses for leaked secrets, exposed source maps, and missing security headers—producing letter grades and AI fix prompts.',
     tech: ['Next.js', 'TypeScript', 'Security Auditing'],
     githubUrl: 'https://github.com/Hemanth7513/ShipSafe',
     liveUrl: 'https://shipsafe-sooty.vercel.app/',
@@ -146,10 +147,10 @@ const PROJECTS = [
     status: 'Ongoing',
     isLive: false,
     description:
-      'A modular CLI framework that captures runtime Docker filesystem snapshots, extracts docker inspect context, and correlates findings into risk-ranked JSON & HTML reports.',
+      'A modular CLI framework that captures runtime Docker filesystem snapshots, extracts docker inspect context, and correlates findings into risk-ranked JSON and HTML reports.',
     tech: ['Python', 'Docker API', 'SQLite'],
     preview: {
-      domain: 'steelbox audit --target api-gateway',
+      domain: 'steelbox audit --target api:latest',
       badge: 'CLI · RESEARCH',
       icon: ShieldCheck,
       checks: ['docker export', 'docker inspect', 'Correlation Engine', 'JSON / HTML'],
@@ -177,7 +178,7 @@ const JOURNEY = [
     title: 'B.Tech CSE (Cybersecurity)',
     type: 'Education',
     subtitle: 'Final Year',
-    desc: 'Analyzing container threat vectors, auditing network protocols, and developing automated scanning scripts.',
+    desc: 'Analyzing container threat vectors, auditing network protocols, and building automated scanning scripts.',
     date: '2023 – Present',
   },
   {
@@ -185,7 +186,7 @@ const JOURNEY = [
     title: 'Class XII (CBSE)',
     type: 'Education',
     subtitle: 'Viva The School, Namburu',
-    desc: 'Completed senior secondary education focusing on Mathematics, Physics, Chemistry, and Computer Science.',
+    desc: 'Completed senior secondary education with a focus on Mathematics, Physics, Chemistry, and Computer Science.',
     date: '2021 – 2023',
   },
   {
@@ -193,7 +194,7 @@ const JOURNEY = [
     title: 'Class X (CBSE)',
     type: 'Education',
     subtitle: 'Nalanda Vidya Niketan',
-    desc: 'Completed secondary school education with distinction, building strong mathematical and logical foundations.',
+    desc: 'Completed secondary education with distinction, building strong analytical and mathematical foundations.',
     date: '2019 – 2021',
   },
 ];
@@ -420,7 +421,7 @@ export default function App() {
           ref={heroRef}
           onMouseMove={handleHeroPointerMove}
           onMouseLeave={handleHeroPointerLeave}
-          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16"
+          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-20 sm:pb-16"
         >
           <div
             className="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-[1.5vh] overflow-hidden"
@@ -494,10 +495,14 @@ export default function App() {
                       e.preventDefault();
                       scrollToSection('projects');
                     }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-sm font-medium text-[#fcfbf8] shadow-[0_12px_26px_-10px_rgba(20,20,19,0.45)] transition-[background-color,transform] hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
+                    className="group/btn inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-sm font-medium text-[#fcfbf8] shadow-[0_12px_26px_-10px_rgba(20,20,19,0.45)] transition-[background-color,transform] hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 active:scale-[0.98]"
                   >
                     <span>Explore Projects</span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                      className="transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                    />
                   </a>
                 </MagneticButton>
 
@@ -622,9 +627,9 @@ export default function App() {
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
             <motion.div
               className="flex flex-col gap-5"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.55, ease: EASE }}
             >
               <p className="max-w-[65ch] text-lg font-light leading-relaxed text-[#525049] sm:text-xl">
@@ -645,10 +650,10 @@ export default function App() {
                 return (
                   <motion.div
                     key={group.title}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: idx * 0.05, ease: EASE }}
+                    initial={{ y: 12 }}
+                    whileInView={{ y: 0 }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={{ duration: 0.5, delay: idx * 0.04, ease: EASE }}
                   >
                     <SpotlightCard className="p-5 transition-transform duration-300 hover:-translate-y-0.5">
                       <div className="mb-3.5 flex items-center gap-2.5 text-sm font-medium text-[#141413]">
@@ -664,7 +669,7 @@ export default function App() {
                         {group.skills.map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-full border border-[#e2ddd3] bg-[#f4f1ea] px-3 py-1 text-xs font-normal text-[#383631] transition-colors hover:border-[#166534] hover:bg-[#e7f0ea] hover:text-[#14532d]"
+                            className="rounded-full border border-[#e2ddd3] bg-[#f4f1ea] px-3 py-1 text-xs font-normal text-[#383631] transition-[background-color,border-color,color,transform] hover:border-[#166534] hover:bg-[#e7f0ea] hover:text-[#14532d] active:scale-95"
                           >
                             {skill}
                           </span>
@@ -699,10 +704,10 @@ export default function App() {
               <motion.article
                 key={project.id}
                 style={{ y: idx === 0 ? projectLeftY : projectRightY }}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.16 }}
-                transition={{ duration: 0.55, delay: idx * 0.08, ease: EASE }}
+                initial={{ y: 14 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE }}
                 whileHover={{ y: -4, transition: { duration: 0.25, ease: EASE } }}
                 className="group"
               >
@@ -762,11 +767,15 @@ export default function App() {
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#141413] px-3.5 text-xs font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2"
+                          className="group/live inline-flex h-9 items-center gap-1.5 rounded-full bg-[#141413] px-3.5 text-xs font-medium text-[#fcfbf8] transition-colors hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534] focus-visible:ring-offset-2 active:scale-95"
                           title="Live Demo"
                         >
                           <span>Live Demo</span>
-                          <ArrowUpRight size={14} aria-hidden="true" />
+                          <ArrowUpRight
+                            size={14}
+                            aria-hidden="true"
+                            className="transition-transform duration-200 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5"
+                          />
                         </a>
                       ) : (
                         <span className="rounded-full border border-dashed border-[#c9c2b4] px-3 py-1.5 font-mono text-[11px] text-[#525049]">
@@ -800,13 +809,15 @@ export default function App() {
             {JOURNEY.map((item, idx) => (
               <motion.div
                 key={item.num}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: idx * 0.05, ease: EASE }}
-                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-[#e2ddd3] px-3 py-6 transition-[background-color,transform] duration-300 hover:translate-x-1 hover:bg-[#fcfbf8] md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
+                initial={{ y: 12 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
+                transition={{ duration: 0.45, delay: idx * 0.04, ease: EASE }}
+                className="group/row grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-[#e2ddd3] px-3 py-6 transition-[background-color,transform] duration-300 hover:translate-x-1 hover:bg-[#fcfbf8] md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
               >
-                <div className="font-mono text-xs text-[#6e6b62] tabular-nums">{item.num}</div>
+                <div className="font-mono text-xs text-[#6e6b62] tabular-nums transition-colors group-hover/row:text-[#166534]">
+                  {item.num}
+                </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -848,10 +859,10 @@ export default function App() {
           <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1.35fr]">
             <motion.div
               className="flex flex-col gap-4"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, ease: EASE }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.5, ease: EASE }}
             >
               <div className="flex flex-wrap items-center gap-3 border-b border-[#e2ddd3] pb-4">
                 <a
@@ -864,17 +875,28 @@ export default function App() {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-live="polite"
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50 ${
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50 active:scale-95 ${
                     copiedEmail
                       ? 'border-[#166534]/35 bg-[#e7f0ea] text-[#14532d]'
                       : 'border-[#d4cec2] bg-[#fcfbf8] text-[#525049] hover:border-[#141413] hover:text-[#141413]'
                   }`}
                 >
-                  {copiedEmail ? (
-                    <Check size={12} aria-hidden="true" />
-                  ) : (
-                    <Copy size={12} aria-hidden="true" />
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={copiedEmail ? 'check' : 'copy'}
+                      initial={{ scale: 0.75, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.75, opacity: 0 }}
+                      transition={{ duration: 0.14 }}
+                      className="inline-flex"
+                    >
+                      {copiedEmail ? (
+                        <Check size={12} aria-hidden="true" />
+                      ) : (
+                        <Copy size={12} aria-hidden="true" />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
                   <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
@@ -883,36 +905,44 @@ export default function App() {
                 href="https://www.linkedin.com/in/hemanth-k-57a977343/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
+                className="group/social inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
               >
                 <span>LinkedIn</span>
-                <ArrowUpRight size={18} aria-hidden="true" />
+                <ArrowUpRight
+                  size={18}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover/social:translate-x-0.5 group-hover/social:-translate-y-0.5"
+                />
               </a>
 
               <a
                 href="https://github.com/Hemanth7513"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
+                className="group/social inline-flex w-fit items-center gap-1.5 rounded py-1 text-xl font-normal text-[#525049] transition-[color,transform] hover:translate-x-1 hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]/50"
               >
                 <span>GitHub</span>
-                <ArrowUpRight size={18} aria-hidden="true" />
+                <ArrowUpRight
+                  size={18}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover/social:translate-x-0.5 group-hover/social:-translate-y-0.5"
+                />
               </a>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.06, ease: EASE }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
             >
               <SpotlightCard className="p-7 shadow-[0_10px_30px_-16px_rgba(20,20,19,0.08)] sm:p-8">
                 {formStatus === 'sent' ? (
                   <div className="flex flex-col items-start gap-4 py-2" aria-live="polite">
                     <p className="text-base font-medium leading-relaxed text-[#14532d]">
-                      Your email draft has been opened for{' '}
+                      Opened an email draft to{' '}
                       <span className="underline">hemaxtth@gmail.com</span>. Looking forward to
-                      connecting!
+                      connecting.
                     </p>
                     <button
                       type="button"
@@ -1012,7 +1042,7 @@ export default function App() {
         <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-start justify-between gap-10">
           <div className="flex flex-col gap-2">
             <span className="font-mono text-[11px] tracking-widest text-[#f4f1ea]/50 uppercase">
-              Available for internships &amp; full-time roles
+              Available for internships and full-time roles
             </span>
             <a
               href="mailto:hemaxtth@gmail.com"
@@ -1082,7 +1112,7 @@ export default function App() {
             onClick={() => scrollToSection('hero')}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f4f1ea]/15 bg-[#f4f1ea]/[0.08] px-3.5 py-1.5 text-xs text-[#f4f1ea]/85 transition-colors hover:bg-[#f4f1ea]/15 hover:text-[#fcfbf8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4f1ea]/60"
           >
-            <span>Back to top</span>
+            <span>Back to Top</span>
             <ArrowUp size={13} aria-hidden="true" />
           </button>
         </div>

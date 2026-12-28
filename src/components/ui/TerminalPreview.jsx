@@ -15,7 +15,7 @@ export default function TerminalPreview({ project }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative flex min-h-[245px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#2a2b27] bg-[#141513] p-4 text-[#f4f1ea] sm:p-5">
+      <div className="relative flex min-h-[252px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#2a2b27] bg-[#141513] p-4 text-[#f4f1ea] sm:p-5">
         {/* Top Chrome + Interactive Tabs */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-[#a7a49a]">
@@ -70,7 +70,7 @@ export default function TerminalPreview({ project }) {
                 aria-hidden="true"
                 className={isLive ? 'text-emerald-400' : 'text-amber-300'}
               />
-              <span>{project.title}</span>
+              <span translate="no">{project.title}</span>
             </div>
             <span
               className={cn(
@@ -130,12 +130,17 @@ export default function TerminalPreview({ project }) {
         </div>
       </div>
 
-      {preview.gallery && (
+      {preview.gallery ? (
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] tracking-wider text-[#6e6b62] uppercase">
-            Screenshots (Click to zoom)
+          <span className="font-mono text-[10px] tracking-wider text-[#525049] uppercase">
+            Screenshots · Click to Zoom
           </span>
           <PhotoSwipeGallery items={preview.gallery} />
+        </div>
+      ) : (
+        <div className="flex items-center justify-between rounded-lg border border-[#e2ddd3] bg-[#f4f1ea]/70 px-3 py-2 font-mono text-[10px] text-[#525049]">
+          <span>Interactive CLI Recording</span>
+          <span>Press Play Above</span>
         </div>
       )}
     </div>
