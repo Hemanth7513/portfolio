@@ -1,478 +1,1020 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Compass, ShieldCheck, CreditCard, Cpu } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Lenis from 'lenis';
+import {
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValue,
+} from 'framer-motion';
+import {
+  Shield,
+  ShieldCheck,
+  ShieldAlert,
+  Code2,
+  Globe,
+  Wrench,
+  ArrowUpRight,
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Check,
+  Send,
+  Command as CommandIcon,
+} from 'lucide-react';
 
-/* ── SVG Icons ───────────────────────────────────────────── */
-const ArrowUpRight = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline', marginLeft: '4px' }}>
-    <line x1="7" y1="17" x2="17" y2="7" />
-    <polyline points="7 7 17 7 17 17" />
-  </svg>
-);
+import FloatingDock from './components/ui/FloatingDock';
+import CommandMenu from './components/ui/CommandMenu';
+import TextReveal from './components/ui/TextReveal';
+import Marquee from './components/ui/Marquee';
+import SpotlightCard from './components/ui/SpotlightCard';
+import MagneticButton from './components/ui/MagneticButton';
+import TerminalPreview from './components/ui/TerminalPreview';
 
-const GithubIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+const EASE = [0.16, 1, 0.3, 1];
+
+const GithubIcon = ({ size = 15 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
     <path d="M9 18c-4.51 2-5-2-7-2" />
   </svg>
 );
 
-const LinkedinIcon = ({ size = 16 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" rx="1" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
-
 const NAV_ITEMS = [
-  { id: 'hero', label: 'Home' },
-  { id: 'about', label: 'About Me' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'journey', label: 'Journey' },
-  { id: 'contact', label: 'Contact Me' },
+  { id: 'hero', index: '00', label: 'Home' },
+  { id: 'about', index: '01', label: 'About Me' },
+  { id: 'projects', index: '02', label: 'Projects' },
+  { id: 'journey', index: '03', label: 'Journey' },
+  { id: 'contact', index: '04', label: 'Contact Me' },
+];
+
+const SKILL_GROUPS = [
+  {
+    title: 'Cybersecurity',
+    icon: Shield,
+    skills: ['Network Protocols', 'Maltego', 'Wireshark', 'Security Auditing'],
+  },
+  {
+    title: 'Programming',
+    icon: Code2,
+    skills: ['Python', 'C', 'TypeScript', 'JavaScript'],
+  },
+  {
+    title: 'Full-Stack Web',
+    icon: Globe,
+    skills: ['React.js', 'Next.js', 'Node.js', 'Express.js', 'REST APIs'],
+  },
+  {
+    title: 'Tools',
+    icon: Wrench,
+    skills: ['Git / GitHub', 'Docker', 'Linux', 'Canva', 'VN'],
+  },
+];
+
+const PROJECTS = [
+  {
+    id: 'shipsafe',
+    title: 'ShipSafe',
+    subtitle: 'Passive Security Hygiene Auditor',
+    status: 'Deployed',
+    isLive: true,
+    description:
+      'A passive, read-only security auditor for web apps that inspects public HTTP responses for leaked secrets, exposed source maps, and missing security headers with letter grades and AI fix prompts.',
+    tech: ['Next.js', 'TypeScript', 'Security Auditing'],
+    githubUrl: 'https://github.com/Hemanth7513/ShipSafe',
+    liveUrl: 'https://shipsafe-sooty.vercel.app/',
+    preview: {
+      domain: 'shipsafe-sooty.vercel.app',
+      badge: 'GRADE A+ · 100/100',
+      icon: ShieldAlert,
+      checks: ['CSP & HSTS', 'Secret Entropy', 'Source Map Guard', 'SSRF Filter'],
+      tabs: [
+        {
+          label: 'Audit',
+          lines: [
+            { label: 'Strict-Transport-Security & CSP', status: 'PASS', ok: true },
+            { label: 'JWT service_role / Secret Entropy', status: 'CLEAN', ok: true },
+            { label: 'Public Source Maps (.js.map)', status: 'NONE', ok: true },
+          ],
+        },
+        {
+          label: 'Defenses',
+          lines: [
+            { label: 'RFC 6890 / 1918 SSRF Guard', status: 'ACTIVE', ok: true },
+            { label: 'SPA Catch-All Signature Filter', status: 'VERIFIED', ok: true },
+            { label: 'Remediation AI Prompt Output', status: 'READY', ok: true },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'steelbox',
+    title: 'Steelbox',
+    subtitle: 'Container Security Scanner',
+    status: 'Ongoing',
+    isLive: false,
+    description:
+      'A command-line security auditing script that parses running Docker container lifecycles to detect misconfigurations and generate remediation advice.',
+    tech: ['Python', 'Docker API', 'Shell Scripting'],
+    preview: {
+      domain: 'steelbox audit --container api',
+      badge: 'CLI · RESEARCH',
+      icon: ShieldCheck,
+      checks: ['CIS Checks', 'Privilege Audit', 'Layer Scan', 'Remediation'],
+      tabs: [
+        {
+          label: 'Runtime',
+          lines: [
+            { label: 'Docker Socket & Daemon Inspection', status: 'OK', ok: true },
+            { label: 'Root User / Privileged Flag Check', status: 'WARN', ok: false },
+            { label: 'Exposed Ports & Mount Surfaces', status: 'SCANNED', ok: true },
+          ],
+        },
+        {
+          label: 'Report',
+          lines: [
+            { label: 'JSON-Schema Policy Validation', status: 'VALID', ok: true },
+            { label: 'Container Image Layer Hygiene', status: 'CHECKED', ok: true },
+            { label: 'Automated Hardening Guidance', status: 'OUTPUT', ok: true },
+          ],
+        },
+      ],
+    },
+  },
+];
+
+const JOURNEY = [
+  {
+    num: '01',
+    title: 'B.Tech CSE (Cybersecurity)',
+    type: 'Education',
+    subtitle: 'Final Year · 8+ CGPA',
+    desc: 'Analyzing container threat vectors, auditing network protocols, and developing automated scanning scripts.',
+    date: '2023 – Present',
+  },
+  {
+    num: '02',
+    title: 'Class XII (CBSE)',
+    type: 'Education',
+    subtitle: 'Viva The School, Namburu',
+    desc: 'Completed senior secondary education focusing on Mathematics, Physics, Chemistry, and Computer Science.',
+    date: '2021 – 2023',
+  },
+  {
+    num: '03',
+    title: 'Class X (CBSE)',
+    type: 'Education',
+    subtitle: 'Nalanda Vidya Niketan',
+    desc: 'Completed secondary school education with distinction, building strong mathematical and logical foundations.',
+    date: '2019 – 2021',
+  },
 ];
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [formStatus, setFormStatus] = useState('idle'); // idle | sending | sent
+  const [formStatus, setFormStatus] = useState('idle');
 
-  // Track scroll progress for the bottom bar
+  const lenisRef = useRef(null);
+  const heroRef = useRef(null);
+  const footerRef = useRef(null);
+
+  // Lenis inertial smooth scrolling (respects prefers-reduced-motion)
   useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        setScrollProgress((window.scrollY / totalHeight) * 100);
-      }
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
   }, []);
 
-  // Track mouse movement for image shifting
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const x = (e.clientX - window.innerWidth / 2) / 35;
-      const y = (e.clientY - window.innerHeight / 2) / 35;
-      setMouseOffset({ x, y });
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  // Top scroll progress bar
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
-  const handleScrollTo = (id) => (e) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  // Hero scroll parallax
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroCardY = useTransform(heroScroll, [0, 1], [0, 48]);
+  const heroCardScale = useTransform(heroScroll, [0, 1], [1, 0.96]);
+  const heroCopyY = useTransform(heroScroll, [0, 1], [0, 26]);
+  const marqueeLeft = useTransform(heroScroll, [0, 1], ['0%', '-8%']);
+  const marqueeRight = useTransform(heroScroll, [0, 1], ['-4%', '6%']);
+
+  // Footer scroll reveal
+  const { scrollYProgress: footerScroll } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+  const footerWordmarkY = useTransform(footerScroll, [0, 1], [44, 0]);
+  const footerWordmarkOpacity = useTransform(footerScroll, [0, 1], [0.25, 1]);
+
+  // Pointer 3D tilt for hero interactive console card
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const cardRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [4, -4]), {
+    stiffness: 130,
+    damping: 24,
+  });
+  const cardRotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-4, 4]), {
+    stiffness: 130,
+    damping: 24,
+  });
+
+  const handleHeroPointerMove = (e) => {
+    if (!heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    pointerX.set((e.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
+
+  const handleHeroPointerLeave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
+  // Active section tracking
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean);
+    if (!sections.length) return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) {
+          setActiveSection(visible.target.id);
+        }
+      },
+      { threshold: [0.22, 0.55], rootMargin: '-10% 0px -30% 0px' }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToSection = useCallback((id) => {
+    setMenuOpen(false);
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: 0 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText('hemaxtth@gmail.com');
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      window.location.href = 'mailto:hemaxtth@gmail.com';
+    }
+  }, []);
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
-    setFormStatus('sending');
-    setTimeout(() => {
-      setFormStatus('sent');
-      setForm({ name: '', email: '', message: '' });
-    }, 1200);
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${form.name}`);
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
+    );
+    window.location.href = `mailto:hemaxtth@gmail.com?subject=${subject}&body=${body}`;
+    setFormStatus('sent');
+    setForm({ name: '', email: '', message: '' });
   };
 
   return (
-    <>
-      {/* Scroll Progress Tracker */}
-      <div className="scroll-progress-bar">
-        <div className="scroll-progress-fill" style={{ width: `${scrollProgress}%` }} />
-      </div>
+    <MotionConfig reducedMotion="user">
+      <div className="page-backdrop-grid" aria-hidden="true" />
 
-      {/* Floating Centered Nav Island */}
-      <div className="nav-island-container">
-        <nav className="nav-island" data-open={menuOpen}>
-          <div className="nav-header-row">
-            <span className="nav-logo">[Hemanth]</span>
-            <button className="nav-toggle-btn" onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? 'Close' : 'Menu'}
-            </button>
-          </div>
-          <div className="nav-expanded-links">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className="nav-link-item"
-                onClick={handleScrollTo(item.id)}
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-      </div>
-
-      {/* Backdrop Blur Overlay when Menu is Open */}
+      {/* Hardware-accelerated scroll progress bar */}
       <div
-        className={`nav-backdrop-overlay ${menuOpen ? 'active' : ''}`}
-        onClick={() => setMenuOpen(false)}
+        className="pointer-events-none fixed top-0 right-0 left-0 z-[1100] h-[3px] bg-black/[0.06]"
+        aria-hidden="true"
+      >
+        <motion.div
+          className="h-full w-full origin-left bg-gradient-to-r from-[#0e0e10] to-zinc-500"
+          style={{ scaleX }}
+        />
+      </div>
+
+      {/* Floating Glassmorphic Dock + Command Menu */}
+      <FloatingDock
+        navItems={NAV_ITEMS}
+        activeSection={activeSection}
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+        onNavigate={scrollToSection}
+        onOpenCommand={() => {
+          setMenuOpen(false);
+          setCommandOpen(true);
+        }}
       />
 
-      <main>
+      <CommandMenu
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        navItems={NAV_ITEMS}
+        onNavigate={scrollToSection}
+        onCopyEmail={handleCopyEmail}
+      />
+
+      <main className="relative z-[1]">
         {/* ================================================================
            HERO SECTION
            ================================================================ */}
-        <section id="hero" className="hero-section">
-          {/* Infinite Marquee in the background */}
-          <div className="hero-marquee-container">
-            <div className="hero-marquee-row" style={{ transform: 'translateX(-5%)' }}>
-              k hemanth sai venkat &nbsp; k hemanth sai venkat &nbsp; k hemanth sai venkat &nbsp;
-            </div>
-            <div className="hero-marquee-row" style={{ transform: 'translateX(-15%)' }}>
-              cse cybersecurity student &nbsp; cse cybersecurity student &nbsp; cse cybersecurity student &nbsp;
-            </div>
-            <div className="hero-marquee-row" style={{ transform: 'translateX(-2%)' }}>
-              open to work &nbsp; open to work &nbsp; open to work &nbsp; open to work &nbsp;
-            </div>
-          </div>
-
-          {/* Central Portrait Image Box */}
+        <section
+          id="hero"
+          ref={heroRef}
+          onMouseMove={handleHeroPointerMove}
+          onMouseLeave={handleHeroPointerLeave}
+          className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16"
+        >
+          {/* Seamless Dual-Track Infinite Background Marquee */}
           <div
-            className="hero-image-wrapper"
-            style={{
-              transform: `translate(${mouseOffset.x}px, ${mouseOffset.y}px)`,
-            }}
+            className="pointer-events-none absolute inset-0 z-0 flex flex-col justify-center gap-[1.5vh] overflow-hidden"
+            aria-hidden="true"
           >
-            <img src="/hemanth-clean.png" alt="K Hemanth Sai Venkat" />
+            <Marquee text="k hemanth sai venkat · " duration={36} scrollX={marqueeLeft} />
+            <Marquee
+              text="cse cybersecurity student · "
+              reverse
+              duration={42}
+              scrollX={marqueeRight}
+            />
+            <Marquee
+              text="open to work · security & full-stack · "
+              duration={48}
+              scrollX={marqueeLeft}
+            />
           </div>
 
-          <div className="hero-scroll-indicator">Scroll Down</div>
+          <div className="relative z-10 mx-auto flex w-full max-w-[1120px] flex-col items-start gap-10 lg:flex-row lg:items-center lg:justify-between">
+            {/* Left Editorial Typography & CTAs */}
+            <motion.div
+              style={{ y: heroCopyY }}
+              className="flex max-w-xl flex-col items-start gap-5 text-left"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: EASE }}
+                className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/85 px-3.5 py-1.5 text-xs font-medium text-zinc-700 shadow-sm backdrop-blur-md"
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>B.Tech CSE (Cybersecurity) · Open to Work</span>
+                <button
+                  type="button"
+                  onClick={() => setCommandOpen(true)}
+                  className="hidden cursor-pointer items-center gap-1 rounded-full bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500 transition hover:bg-zinc-200 sm:inline-flex"
+                >
+                  <CommandIcon size={10} />K
+                </button>
+              </motion.div>
+
+              <TextReveal
+                as="h1"
+                immediate
+                delay={0.08}
+                text="K Hemanth Sai Venkat"
+                className="text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[#0e0e10]"
+              />
+
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.28, ease: EASE }}
+                className="max-w-[46ch] text-base font-light leading-relaxed text-zinc-600 sm:text-lg"
+              >
+                Engineering secure web apps and automated security tooling — from passive HTTP
+                hygiene auditors to container vulnerability scanners.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.36, ease: EASE }}
+                className="mt-1 flex flex-wrap items-center gap-3"
+              >
+                <MagneticButton>
+                  <a
+                    href="#projects"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('projects');
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#0e0e10] px-6 py-3 text-sm font-medium text-white shadow-[0_12px_26px_-10px_rgba(14,14,16,0.5)] transition hover:bg-zinc-800"
+                  >
+                    <span>Explore Projects</span>
+                    <ArrowUpRight size={16} />
+                  </a>
+                </MagneticButton>
+
+                <MagneticButton>
+                  <a
+                    href="#contact"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('contact');
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/85 px-6 py-3 text-sm font-medium text-[#0e0e10] backdrop-blur-md transition hover:border-[#0e0e10] hover:bg-white"
+                  >
+                    <span>Get in Touch</span>
+                  </a>
+                </MagneticButton>
+              </motion.div>
+            </motion.div>
+
+            {/* Right Interactive Security Dossier Card */}
+            <motion.div
+              style={{ y: heroCardY, scale: heroCardScale, perspective: 1100 }}
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.75, delay: 0.16, ease: EASE }}
+              className="w-full max-w-[440px] shrink-0"
+            >
+              <motion.div
+                style={{
+                  rotateX: cardRotateX,
+                  rotateY: cardRotateY,
+                  transformStyle: 'preserve-3d',
+                }}
+                className="relative overflow-hidden rounded-3xl border border-black/10 bg-[#0d0e11] p-6 text-zinc-100 shadow-[0_30px_70px_-20px_rgba(14,14,16,0.38)]"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 right-0 h-56 w-56 rounded-full bg-emerald-500/15 blur-3xl"
+                />
+
+                <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
+                  <div className="flex items-center gap-2 font-mono text-xs text-zinc-400">
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    <span>hemanth@sec-lab</span>
+                  </div>
+                  <span className="rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                    CSE · 2027
+                  </span>
+                </div>
+
+                <div className="relative z-10 mt-5 space-y-3 font-mono text-xs">
+                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+                    <span className="text-zinc-400">Focus</span>
+                    <span className="text-white">AppSec &amp; Full-Stack</span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+                    <span className="text-zinc-400">Flagship</span>
+                    <a
+                      href="https://shipsafe-sooty.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                    >
+                      <span>ShipSafe</span>
+                      <ArrowUpRight size={13} />
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5">
+                    <span className="text-zinc-400">Research</span>
+                    <span className="text-amber-300">Steelbox Container CLI</span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 mt-5 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
+                  {['Next.js', 'Python', 'Docker', 'Security Audits'].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 font-mono text-[10px] text-zinc-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+
+          <motion.a
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection('about');
+            }}
+            className="absolute bottom-5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center gap-1.5 font-mono text-[11px] font-medium tracking-wider text-zinc-500 uppercase hover:text-[#0e0e10]"
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <span>Scroll</span>
+            <ArrowDown size={13} />
+          </motion.a>
         </section>
 
         {/* ================================================================
-           ABOUT SECTION
+           01 / ABOUT SECTION
            ================================================================ */}
-        <section id="about" className="section-container">
-          <span className="section-label">01 / About Me</span>
-          <h2 className="section-title">Studying Cybersecurity, Building Products.</h2>
+        <section
+          id="about"
+          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mb-14 flex flex-col gap-3">
+            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
+              01 / About Me
+            </span>
+            <TextReveal
+              as="h2"
+              text="Studying Cybersecurity, Building Products."
+              className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
+            />
+          </div>
 
-          <div className="about-grid">
-            <div>
-              <p className="bio-paragraph">
-                I'm <strong>K Hemanth Sai Venkat</strong>, a final-year B.Tech Computer Science student specializing in <strong>Cybersecurity</strong>.
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
+            <motion.div
+              className="flex flex-col gap-5"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.65, ease: EASE }}
+            >
+              <p className="text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
+                I&apos;m <strong className="font-medium text-[#0e0e10]">K Hemanth Sai Venkat</strong>,
+                a final-year B.Tech Computer Science student specializing in{' '}
+                <strong className="font-medium text-[#0e0e10]">Cybersecurity</strong>.
               </p>
-              <p className="bio-paragraph">
-                With a security-first mindset, I audit container environments, build secure B2B ledger platforms, and engineer web applications. I focus on developing reliable architectures, clear systems, and robust logic.
+              <p className="text-lg font-light leading-relaxed text-zinc-600 sm:text-xl">
+                With a security-first mindset, I build passive web security auditors, inspect
+                container environments, and engineer full-stack applications with clear architecture
+                and defensive defaults.
               </p>
-            </div>
 
-            <div className="skills-list-container">
-              <div className="skill-category-item">
-                <div className="skill-category-title">Cybersecurity</div>
-                <div className="skill-category-tags">
-                  <span className="skill-badge">Network Protocols</span>
-                  <span className="skill-badge">Maltego</span>
-                  <span className="skill-badge">Wireshark</span>
-                </div>
+              <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {[
+                  { value: '8+ CGPA', label: 'B.Tech CSE (Cybersecurity)' },
+                  { value: 'AppSec', label: 'HTTP, Headers & Containers' },
+                  { value: 'Full-Stack', label: 'React, Next.js & Node' },
+                ].map((metric) => (
+                  <SpotlightCard key={metric.value} className="p-4">
+                    <div className="text-lg font-semibold tracking-tight text-[#0e0e10]">
+                      {metric.value}
+                    </div>
+                    <div className="mt-0.5 text-xs text-zinc-500">{metric.label}</div>
+                  </SpotlightCard>
+                ))}
               </div>
+            </motion.div>
 
-              <div className="skill-category-item">
-                <div className="skill-category-title">Programming</div>
-                <div className="skill-category-tags">
-                  <span className="skill-badge">Python</span>
-                  <span className="skill-badge">C</span>
-                </div>
-              </div>
-
-              <div className="skill-category-item">
-                <div className="skill-category-title">Full-Stack Web</div>
-                <div className="skill-category-tags">
-                  <span className="skill-badge">React.js</span>
-                  <span className="skill-badge">Node.js</span>
-                  <span className="skill-badge">Express.js</span>
-                  <span className="skill-badge">REST APIs</span>
-                </div>
-              </div>
-
-              <div className="skill-category-item">
-                <div className="skill-category-title">Tools</div>
-                <div className="skill-category-tags">
-                  <span className="skill-badge">Git / GitHub</span>
-                  <span className="skill-badge">Linux</span>
-                  <span className="skill-badge">Canva</span>
-                  <span className="skill-badge">VN</span>
-                </div>
-              </div>
+            <div className="grid grid-cols-1 gap-3.5">
+              {SKILL_GROUPS.map((group, idx) => {
+                const Icon = group.icon;
+                return (
+                  <motion.div
+                    key={group.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.55, delay: idx * 0.07, ease: EASE }}
+                  >
+                    <SpotlightCard className="p-5 transition-transform duration-300 hover:-translate-y-0.5">
+                      <div className="mb-3.5 flex items-center gap-2.5 text-sm font-medium text-[#0e0e10]">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/[0.08] bg-[#f5f4f0]">
+                          <Icon size={15} strokeWidth={1.9} />
+                        </span>
+                        <span>{group.title}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {group.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-full border border-black/[0.08] bg-[#f5f4f0] px-3 py-1 text-xs font-normal text-zinc-700 transition-colors hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </SpotlightCard>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </section>
 
         {/* ================================================================
-           PROJECTS SECTION
+           02 / PROJECTS SECTION
            ================================================================ */}
-        <section id="projects" className="section-container">
-          <span className="section-label">02 / Selected Works</span>
-          <h2 className="section-title">Things I've Built.</h2>
+        <section
+          id="projects"
+          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mb-14 flex flex-col gap-3">
+            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
+              02 / Selected Works
+            </span>
+            <TextReveal
+              as="h2"
+              text="Things I've Built."
+              className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
+            />
+          </div>
 
-          <div className="projects-staggered-grid">
-            {/* Project 1 */}
-            <div className="project-card-wrapper">
-              <div className="project-card-image-box"><Compass size={40} strokeWidth={1} /></div>
-              <div className="project-card-meta">
-                <div className="project-card-info">
-                  <h3 className="project-card-title">Clubhub</h3>
-                  <span className="project-card-sub">Local Social Directory</span>
-                </div>
-                <span className="project-status-tag">Deployed</span>
-              </div>
-              <p className="project-card-desc">
-                A centralized directory for residents of Vijayawada to search, filter, and discover clubs, sports, and social spots across seven curated categories.
-              </p>
-              <div className="project-card-tags">
-                <span className="project-card-tag">React</span>
-                <span className="project-card-tag">CSS Grid</span>
-                <span className="project-card-tag">Leaflet Maps</span>
-              </div>
-              <div className="project-links">
-                <a href="https://github.com/Hemanth7513/clubhub" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="GitHub Code">
-                  <GithubIcon size={14} />
-                </a>
-                <a href="https://clubhub-pearl.vercel.app/" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="Live Demo">
-                  <ArrowUpRight size={14} />
-                </a>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            {PROJECTS.map((project, idx) => (
+              <motion.article
+                key={project.id}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.16 }}
+                transition={{ duration: 0.65, delay: idx * 0.1, ease: EASE }}
+                whileHover={{ y: -6, transition: { duration: 0.25, ease: EASE } }}
+                className="group"
+              >
+                <SpotlightCard className="flex h-full flex-col gap-5 p-5 shadow-[0_6px_26px_-14px_rgba(14,14,16,0.08)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(14,14,16,0.16)]">
+                  <TerminalPreview project={project} />
 
-            {/* Project 2 */}
-            <div className="project-card-wrapper">
-              <div className="project-card-image-box"><ShieldCheck size={40} strokeWidth={1} /></div>
-              <div className="project-card-meta">
-                <div className="project-card-info">
-                  <h3 className="project-card-title">Steelbox</h3>
-                  <span className="project-card-sub">Container Security Scanner</span>
-                </div>
-                <span className="project-status-tag">Ongoing</span>
-              </div>
-              <p className="project-card-desc">
-                A command-line security auditing script that parses running Docker container lifecycles to detect misconfigurations and generate remediation advice.
-              </p>
-              <div className="project-card-tags">
-                <span className="project-card-tag">Python</span>
-                <span className="project-card-tag">Docker API</span>
-                <span className="project-card-tag">Shell Scripting</span>
-              </div>
-              <div className="project-links">
-                <a href="https://github.com/Hemanth7513/steelbox" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="GitHub Code">
-                  <GithubIcon size={14} />
-                </a>
-              </div>
-            </div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-2xl font-medium tracking-tight text-[#0e0e10]">
+                        {project.title}
+                      </h3>
+                      <span className="text-sm text-zinc-500">{project.subtitle}</span>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider uppercase ${
+                        project.isLive
+                          ? 'bg-emerald-500/10 text-emerald-700'
+                          : 'bg-amber-500/10 text-amber-700'
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                      <span>{project.status}</span>
+                    </span>
+                  </div>
 
-            {/* Project 3 */}
-            <div className="project-card-wrapper">
-              <div className="project-card-image-box"><CreditCard size={40} strokeWidth={1} /></div>
-              <div className="project-card-meta">
-                <div className="project-card-info">
-                  <h3 className="project-card-title">Udhaar</h3>
-                  <span className="project-card-sub">B2B Payment Ledger</span>
-                </div>
-                <span className="project-status-tag">In Development</span>
-              </div>
-              <p className="project-card-desc">
-                A secure B2B transaction and outstanding credit tracking ledger SaaS tailored for local businesses, featuring automated reminder queues.
-              </p>
-              <div className="project-card-tags">
-                <span className="project-card-tag">React.js</span>
-                <span className="project-card-tag">Node.js</span>
-                <span className="project-card-tag">PostgreSQL</span>
-              </div>
-              <div className="project-links">
-                <a href="https://github.com/Hemanth7513/udhaar" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="GitHub Code">
-                  <GithubIcon size={14} />
-                </a>
-              </div>
-            </div>
+                  <p className="text-[15px] font-light leading-relaxed text-zinc-600">
+                    {project.description}
+                  </p>
 
-            {/* Project 4 */}
-            <div className="project-card-wrapper">
-              <div className="project-card-image-box"><Cpu size={40} strokeWidth={1} /></div>
-              <div className="project-card-meta">
-                <div className="project-card-info">
-                  <h3 className="project-card-title">Zesty Co.</h3>
-                  <span className="project-card-sub">Technical Head</span>
-                </div>
-                <span className="project-status-tag">Pre-Launch</span>
-              </div>
-              <p className="project-card-desc">
-                I lead the technical direction, deployment infrastructure, and database configurations for a food startup prepping for launch.
-              </p>
-              <div className="project-card-tags">
-                <span className="project-card-tag">Next.js</span>
-                <span className="project-card-tag">Vercel Cloud</span>
-                <span className="project-card-tag">Architecture</span>
-              </div>
-              <div className="project-links">
-                <a href="https://github.com/Hemanth7513/zesty-co" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="GitHub Code">
-                  <GithubIcon size={14} />
-                </a>
-                <a href="https://zesty-co.vercel.app/" target="_blank" rel="noopener noreferrer" className="project-link-btn" title="Live Site">
-                  <ArrowUpRight size={14} />
-                </a>
-              </div>
-            </div>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tech.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-black/[0.08] bg-[#f5f4f0] px-2.5 py-1 text-xs text-zinc-600"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#0e0e10] transition hover:border-[#0e0e10] hover:bg-[#0e0e10] hover:text-white"
+                          title="GitHub Code"
+                        >
+                          <GithubIcon size={14} />
+                          <span>Code</span>
+                        </a>
+                      )}
+                      {project.liveUrl ? (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0e0e10] px-3.5 text-xs font-medium text-white transition hover:bg-zinc-800"
+                          title="Live Demo"
+                        >
+                          <span>Live Demo</span>
+                          <ArrowUpRight size={14} />
+                        </a>
+                      ) : (
+                        <span className="rounded-full border border-dashed border-black/20 px-3 py-1.5 font-mono text-[11px] text-zinc-500">
+                          Local Research
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.article>
+            ))}
           </div>
         </section>
 
         {/* ================================================================
-           JOURNEY / TIMELINE SECTION
+           03 / JOURNEY SECTION
            ================================================================ */}
-        <section id="journey" className="section-container">
-          <span className="section-label">03 / My Timeline</span>
-          <h2 className="section-title">Journey &amp; Credentials.</h2>
+        <section
+          id="journey"
+          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mb-14 flex flex-col gap-3">
+            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
+              03 / My Timeline
+            </span>
+            <TextReveal
+              as="h2"
+              text="Journey & Credentials."
+              className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
+            />
+          </div>
 
-          <div className="journey-list">
-            <div className="journey-row">
-              <div className="journey-number">01</div>
-              <div className="journey-title-container">
-                <span className="journey-title">Technical Head</span>
-                <span className="journey-subtitle">Zesty Co. — Food Startup</span>
-              </div>
-              <p className="journey-desc">
-                Directing engineering pipelines, implementing secure cloud deployments, and designing robust system architectures.
-              </p>
-              <div className="journey-date">2026 – Present</div>
-            </div>
+          <div className="flex flex-col">
+            {JOURNEY.map((item, idx) => (
+              <motion.div
+                key={item.num}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE }}
+                className="grid grid-cols-1 items-baseline gap-3 rounded-xl border-b border-black/[0.08] px-3 py-6 transition-all duration-300 hover:translate-x-1 hover:bg-white md:grid-cols-[0.5fr_1.6fr_2.4fr_1.1fr] md:gap-4 md:px-4 md:py-8"
+              >
+                <div className="font-mono text-xs text-zinc-400 tabular-nums">{item.num}</div>
 
-            <div className="journey-row">
-              <div className="journey-number">02</div>
-              <div className="journey-title-container">
-                <span className="journey-title">B.Tech CSE (Cybersecurity)</span>
-                <span className="journey-subtitle">Final Year · 8+ CGPA</span>
-              </div>
-              <p className="journey-desc">
-                Analyzing container threat vectors, auditing network protocols, and developing automated scanning scripts.
-              </p>
-              <div className="journey-date">2023 – Present</div>
-            </div>
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-lg font-medium text-[#0e0e10]">{item.title}</span>
+                    <span className="rounded-full bg-zinc-200/70 px-2 py-0.5 font-mono text-[10px] tracking-wide text-zinc-600 uppercase">
+                      {item.type}
+                    </span>
+                  </div>
+                  <span className="text-sm text-zinc-500">{item.subtitle}</span>
+                </div>
 
-            <div className="journey-row">
-              <div className="journey-number">03</div>
-              <div className="journey-title-container">
-                <span className="journey-title">Class XII (CBSE)</span>
-                <span className="journey-subtitle">Viva The School, Namburu</span>
-              </div>
-              <p className="journey-desc">
-                Completed senior secondary education focusing on Mathematics, Physics, Chemistry, and Computer Science.
-              </p>
-              <div className="journey-date">2021 – 2023</div>
-            </div>
+                <p className="text-sm font-light leading-relaxed text-zinc-600 md:text-[15px]">
+                  {item.desc}
+                </p>
 
-            <div className="journey-row">
-              <div className="journey-number">04</div>
-              <div className="journey-title-container">
-                <span className="journey-title">Class X (CBSE)</span>
-                <span className="journey-subtitle">Nalanda Vidya Niketan</span>
-              </div>
-              <p className="journey-desc">
-                Completed secondary school education with distinction, building strong mathematical and logical foundations.
-              </p>
-              <div className="journey-date">2019 – 2021</div>
-            </div>
+                <div className="font-mono text-xs text-zinc-400 tabular-nums md:text-right">
+                  {item.date}
+                </div>
+              </motion.div>
+            ))}
           </div>
         </section>
 
         {/* ================================================================
-           CONTACT SECTION
+           04 / CONTACT SECTION
            ================================================================ */}
-        <section id="contact" className="section-container">
-          <span className="section-label">04 / Get In Touch</span>
-          <h2 className="section-title">Let's Build Something Secure.</h2>
+        <section
+          id="contact"
+          className="mx-auto max-w-[1180px] border-t border-black/[0.08] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mb-14 flex flex-col gap-3">
+            <span className="font-mono text-xs font-medium tracking-widest text-zinc-400 uppercase">
+              04 / Get In Touch
+            </span>
+            <TextReveal
+              as="h2"
+              text="Let's Build Something Secure."
+              className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.35rem)] font-medium leading-[1.1] tracking-[-0.03em]"
+            />
+          </div>
 
-          <div className="contact-grid">
-            <div className="contact-direct-links">
-              <a href="mailto:hemaxtth@gmail.com" className="contact-direct-link">
-                hemaxtth@gmail.com
+          <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-[1fr_1.35fr]">
+            <motion.div
+              className="flex flex-col gap-4"
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, ease: EASE }}
+            >
+              <div className="flex flex-wrap items-center gap-3 border-b border-black/[0.08] pb-4">
+                <a
+                  href="mailto:hemaxtth@gmail.com"
+                  className="text-xl font-normal text-zinc-700 transition hover:text-[#0e0e10]"
+                >
+                  hemaxtth@gmail.com
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                    copiedEmail
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700'
+                      : 'border-black/15 bg-white text-zinc-600 hover:border-[#0e0e10] hover:text-[#0e0e10]'
+                  }`}
+                >
+                  {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+
+              <a
+                href="https://www.linkedin.com/in/hemanth-k-57a977343/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-1.5 py-1 text-xl font-normal text-zinc-600 transition hover:translate-x-1 hover:text-[#0e0e10]"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRight size={18} />
               </a>
-              <a href="https://www.linkedin.com/in/hemanth-k-57a977343/" target="_blank" rel="noopener noreferrer" className="contact-direct-link">
-                LinkedIn <ArrowUpRight size={18} />
+
+              <a
+                href="https://github.com/Hemanth7513"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-fit items-center gap-1.5 py-1 text-xl font-normal text-zinc-600 transition hover:translate-x-1 hover:text-[#0e0e10]"
+              >
+                <span>GitHub</span>
+                <ArrowUpRight size={18} />
               </a>
-              <a href="https://github.com/Hemanth7513" target="_blank" rel="noopener noreferrer" className="contact-direct-link">
-                GitHub <ArrowUpRight size={18} />
-              </a>
-            </div>
+            </motion.div>
 
-            <div>
-              <form className="contact-form" onSubmit={handleContactSubmit}>
-                <div className="form-group">
-                  <label htmlFor="c-name">Name</label>
-                  <input
-                    type="text"
-                    id="c-name"
-                    required
-                    placeholder="Arjun Sharma"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="c-email">Email</label>
-                  <input
-                    type="email"
-                    id="c-email"
-                    required
-                    placeholder="arjun@example.com"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label htmlFor="c-msg">Message</label>
-                  <textarea
-                    id="c-msg"
-                    rows="4"
-                    required
-                    placeholder="Hello, let's talk about..."
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  />
-                </div>
-
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.6, delay: 0.08, ease: EASE }}
+            >
+              <SpotlightCard className="p-7 shadow-[0_10px_30px_-16px_rgba(14,14,16,0.08)] sm:p-8">
                 {formStatus === 'sent' ? (
-                  <div style={{ color: '#166534', fontWeight: '500', fontSize: '0.95em' }}>
-                    Message sent successfully. I will reach out soon.
+                  <div className="flex flex-col items-start gap-4 py-2">
+                    <p className="text-base font-medium leading-relaxed text-emerald-700">
+                      Your email draft has been opened for{' '}
+                      <span className="underline">hemaxtth@gmail.com</span>. Looking forward to
+                      connecting!
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setFormStatus('idle')}
+                      className="cursor-pointer rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-[#0e0e10] transition hover:border-[#0e0e10]"
+                    >
+                      Send Another Message
+                    </button>
                   </div>
                 ) : (
-                  <button type="submit" disabled={formStatus === 'sending'} className="submit-btn">
-                    {formStatus === 'sending' ? 'sending...' : 'Send Message'}
-                  </button>
+                  <form className="flex flex-col gap-6" onSubmit={handleContactSubmit}>
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="c-name"
+                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                      >
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        id="c-name"
+                        required
+                        placeholder="Arjun Sharma"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        className="border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="c-email"
+                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                      >
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        id="c-email"
+                        required
+                        placeholder="arjun@example.com"
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        className="border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor="c-msg"
+                        className="font-mono text-[11px] tracking-wider text-zinc-400 uppercase"
+                      >
+                        Message
+                      </label>
+                      <textarea
+                        id="c-msg"
+                        rows="4"
+                        required
+                        placeholder="Hello, let's talk about..."
+                        value={form.message}
+                        onChange={(e) => setForm({ ...form, message: e.target.value })}
+                        className="resize-y border-b border-black/15 bg-transparent py-2 text-base text-[#0e0e10] outline-none transition-colors placeholder:text-zinc-400 focus:border-[#0e0e10]"
+                      />
+                    </div>
+
+                    <MagneticButton>
+                      <motion.button
+                        type="submit"
+                        whileTap={{ scale: 0.98 }}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0e0e10] px-7 py-3 text-sm font-medium text-white transition hover:bg-zinc-800"
+                      >
+                        <span>Send Message</span>
+                        <Send size={14} />
+                      </motion.button>
+                    </MagneticButton>
+                  </form>
                 )}
-              </form>
-            </div>
+              </SpotlightCard>
+            </motion.div>
           </div>
         </section>
       </main>
 
       {/* ================================================================
-         FOOTER SECTION (yeqq.com.tr style)
+         FOOTER SECTION
          ================================================================ */}
-      <footer className="footer-section">
-        <div className="footer-top">
-          <a href="mailto:hemaxtth@gmail.com" className="footer-email-link">
-            hemaxtth@gmail.com
-          </a>
-          
-          <div className="footer-links-grid">
-            <div className="footer-link-col">
-              <span className="footer-link-title">Socials</span>
-              <a href="https://github.com/Hemanth7513" target="_blank" rel="noopener noreferrer" className="footer-link-item">GitHub</a>
-              <a href="https://www.linkedin.com/in/hemanth-k-57a977343/" target="_blank" rel="noopener noreferrer" className="footer-link-item">LinkedIn</a>
+      <footer
+        ref={footerRef}
+        className="relative z-[1] flex flex-col gap-14 overflow-hidden bg-[#0e0e10] px-6 pt-20 pb-9 text-white sm:px-8"
+      >
+        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-start justify-between gap-10">
+          <div className="flex flex-col gap-2">
+            <span className="font-mono text-[11px] tracking-widest text-white/45 uppercase">
+              Available for internships &amp; full-time roles
+            </span>
+            <a
+              href="mailto:hemaxtth@gmail.com"
+              className="text-[clamp(1.6rem,3.6vw,3rem)] font-light lowercase text-white/85 transition hover:text-white"
+            >
+              hemaxtth@gmail.com
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 gap-10">
+            <div className="flex flex-col gap-2">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/40 uppercase">
+                Socials
+              </span>
+              <a
+                href="https://github.com/Hemanth7513"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://www.linkedin.com/in/hemanth-k-57a977343/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+              >
+                LinkedIn
+              </a>
             </div>
-            <div className="footer-link-col">
-              <span className="footer-link-title">Navigation</span>
+
+            <div className="flex flex-col gap-2">
+              <span className="mb-1 font-mono text-[11px] tracking-wider text-white/40 uppercase">
+                Navigation
+              </span>
               {NAV_ITEMS.map((item) => (
-                <a key={item.id} href={`#${item.id}`} onClick={handleScrollTo(item.id)} className="footer-link-item">
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(item.id);
+                  }}
+                  className="text-sm text-white/70 transition hover:translate-x-0.5 hover:text-white"
+                >
                   {item.label}
                 </a>
               ))}
@@ -480,14 +1022,27 @@ export default function App() {
           </div>
         </div>
 
-        {/* Massive brand text signature */}
-        <div className="footer-wordmark">hemanth</div>
+        <motion.div
+          className="pointer-events-none text-center text-[min(17vw,14rem)] font-extrabold lowercase leading-[0.82] tracking-[-0.05em] text-white/[0.045] select-none will-change-transform"
+          style={{ y: footerWordmarkY, opacity: footerWordmarkOpacity }}
+          aria-hidden="true"
+        >
+          hemanth
+        </motion.div>
 
-        <div className="footer-bottom-bar">
+        <div className="mx-auto flex w-full max-w-[1180px] flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45">
           <span>&copy; {new Date().getFullYear()} K Hemanth Sai Venkat</span>
           <span>Cybersecurity Student Portfolio</span>
+          <button
+            type="button"
+            onClick={() => scrollToSection('hero')}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs text-white/85 transition hover:bg-white/15 hover:text-white"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={13} />
+          </button>
         </div>
       </footer>
-    </>
+    </MotionConfig>
   );
 }
