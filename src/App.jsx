@@ -69,10 +69,10 @@ const SHIPSAFE_GALLERY = [
 const EDUCATION = [
   {
     num: '01',
-    degree: 'B.Tech CSE (Cybersecurity)',
-    institution: 'Final Year',
+    degree: 'B.Tech in Computer Science & Engineering',
+    institution: 'Specialization in Cybersecurity · Final Year',
     summary:
-      'Studying network security, container isolation, and application defense while building practical security tools.',
+      'Pursuing Computer Science and Engineering with Cybersecurity as my specialization, focusing on application security, container analysis, and full-stack development.',
     years: '2023 – Present',
   },
   {
